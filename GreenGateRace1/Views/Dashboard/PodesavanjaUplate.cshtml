@@ -1,0 +1,39 @@
+﻿@model Domen.Korisnik
+
+@{
+    ViewData["Title"] = "Podešavanja uplate";
+}
+
+<h2 class="mb-3">Podešavanja uplate</h2>
+
+@if (Model.ImaRacunZaUplatu)
+{
+    <div class="card mb-3" style="max-width: 520px;">
+        <div class="card-body">
+            <dl class="mb-0">
+                <dt>Naziv primaoca</dt>
+                <dd>@Model.NazivPrimaoca</dd>
+                <dt>Broj računa</dt>
+                <dd class="mb-0">@GreenGateRace1.Servisi.RacunPomocnik.Formatiraj(Model.RacunPrimaoca!)</dd>
+            </dl>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning" style="max-width: 520px;">
+        Račun za uplatu nije podešen. Dok ga administrator ne podesi,
+        trkači se ne mogu prijaviti na vaše događaje.
+    </div>
+}
+
+<p class="text-muted">Za izmenu računa obratite se administratoru.</p>
+
+<div class="d-flex gap-2">
+    <a asp-action="Index" class="btn btn-outline-secondary">Nazad</a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-controller="Organizatori" asp-action="Racun" asp-route-id="@Model.Id"
+           class="btn btn-outline-primary">Izmeni (administrator)</a>
+    }
+</div>

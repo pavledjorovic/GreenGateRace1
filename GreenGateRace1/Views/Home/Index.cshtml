@@ -1,0 +1,205 @@
+﻿@model GreenGateRace1.Models.Home.PocetnaViewModel
+
+@{
+    ViewData["Title"] = "Početna";
+}
+
+<!-- HERO -->
+<div class="text-center py-5 mb-5 hero-sekcija">
+    <h1 class="mb-2">Pronađi svoju <span class="akcent">sledeću trku</span></h1>
+    <p class="text-muted mb-4">Prijavi se, prati rezultate, gradi svoju trkačku istoriju.</p>
+
+    <div class="row justify-content-center">
+        <div class="col-md-5 mb-3">
+            <div class="position-relative text-start">
+                <input type="text" id="trazitrku" class="form-control form-control-lg pretraga"
+                       placeholder="Pretraži trke po nazivu ili lokaciji..." autocomplete="off" />
+                <div id="rezultatiTrke" class="list-group position-absolute w-100 shadow"
+                     style="z-index: 1000; display: none;"></div>
+            </div>
+        </div>
+        <div class="col-md-5 mb-3">
+            <div class="position-relative text-start">
+                <input type="text" id="trazitrkaca" class="form-control form-control-lg pretraga"
+                       placeholder="Pretraži trkače po imenu ili timu..." autocomplete="off" />
+                <div id="rezultatiPretrage" class="list-group position-absolute w-100 shadow"
+                     style="z-index: 1000; display: none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- NADOLAZEĆE TRKE -->
+<h3 class="mb-3">Nadolazeće trke</h3>
+@if (!Model.NadolazeceTrke.Any())
+{
+    <p class="text-muted">Trenutno nema zakazanih trka.</p>
+}
+else
+{
+    <div class="row mb-5">
+        @foreach (var d in Model.NadolazeceTrke)
+        {
+            <div class="col-md-3 mb-4">
+                <div class="card h-100 shadow-sm position-relative karta-dogadjaja">
+                    @if (!string.IsNullOrEmpty(d.Slika))
+                    {
+                        <img src="@d.Slika" class="karta-slika" />
+                    }
+                    else
+                    {
+                        <div class="karta-slika karta-slika-placeholder d-flex align-items-center justify-content-center">
+                            <partial name="_ZnakCilja" />
+                        </div>
+                    }
+                    <div class="card-body">
+                        <span class="znacka znacka-neutralna znacka-bez-tacke mb-2">@d.TipTrke</span>
+                        <h5 class="card-title">
+                            <a asp-controller="Dogadjaj" asp-action="Detalji" asp-route-id="@d.DogadjajID"
+                               class="stretched-link text-decoration-none text-reset">@d.Naziv</a>
+                            <!-- prosiruje link na celu karticu -->
+                        </h5>
+                        <p class="text-muted mb-1"><small>📅 @d.DatumOdrzavanja.ToString("dd.MM.yyyy")</small></p>
+                        <p class="text-muted mb-0"><small>📍 @d.Lokacija</small></p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- REZULTATI IZ PRETHODNE NEDELJE -->
+@if (Model.ProsleTrke.Any())
+{
+    <h3 class="mb-3">Rezultati iz prethodne nedelje</h3>
+    <div class="row mb-4">
+        @foreach (var pt in Model.ProsleTrke)
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between">
+                        <span><strong>@pt.Naziv</strong></span>
+                        <small>@pt.Datum.ToString("dd.MM.yyyy")</small>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-2"><small>📍 @pt.Lokacija</small></p>
+                        @foreach (var pob in pt.Pobednici)
+                        {
+                            <div class="d-flex justify-content-between border-bottom py-1">
+                                <span>🥇 <strong>@pob.NazivKategorije</strong> — @pob.ImePobednika</span>
+                                <span class="text-muted">@pob.Vreme</span>
+                            </div>
+                        }
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a asp-controller="Rezultat" asp-action="RangLista" asp-route-dogadjajId="@pt.DogadjajID"
+                           class="btn btn-outline-success btn-sm w-100">Kompletni rezultati</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+@if (!User.IsInRole("Organizator") && !User.IsInRole("Admin"))
+{
+    <div class="organizator-traka text-center p-4 my-5 rounded">
+        <h4 class="mb-2">Želiš da organizuješ trku?</h4>
+        <p class="text-muted mb-3">
+            Objavi trku na našoj platformi, primaj prijave i uplate na jednom mestu.
+        </p>
+
+        @if (!User.Identity!.IsAuthenticated)
+        {
+            <a asp-controller="Nalog" asp-action="Registracija" class="btn btn-outline-primary">
+                Registruj se kao organizator
+            </a>
+        }
+        else if (Model.ImaAktivanZahtev)
+        {
+            <span class="znacka znacka-upozorenje znacka-velika">Tvoj zahtev je na čekanju</span>
+        }
+        else
+        {
+            <a asp-controller="ZahtevOrganizatora" asp-action="Novi" class="btn btn-outline-primary">
+                Postani organizator
+            </a>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        function pripremiPretragu(inputId, rezultatiId, url, mapiraj) {
+            const input = document.getElementById(inputId);
+            const rezultati = document.getElementById(rezultatiId);
+            let tajmer = null;
+
+            input.addEventListener('input', function () {
+                clearTimeout(tajmer);
+                const upit = input.value.trim();
+
+                if (upit.length < 2) {
+                    rezultati.style.display = 'none';
+                    return;
+                }
+
+                tajmer = setTimeout(function () {
+                    fetch(url + encodeURIComponent(upit))
+                        .then(r => r.json())
+                        .then(data => {
+                            rezultati.innerHTML = '';
+                            if (data.length === 0) {
+                                rezultati.innerHTML = '<div class="list-group-item text-muted">Nema rezultata</div>';
+                            } else {
+                                data.forEach(function (item) {
+                                    const a = document.createElement('a');
+                                    a.className = 'list-group-item list-group-item-action';
+                                    mapiraj(a, item);
+                                    rezultati.appendChild(a);
+                                });
+                            }
+                            rezultati.style.display = 'block';
+                        });
+                }, 300);
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!input.contains(e.target) && !rezultati.contains(e.target)) {
+                    rezultati.style.display = 'none';
+                }
+            });
+        }
+        //zastita
+        //pomocna funkcija  pravi element sa tekstom. textContent nikad ne tumaci HTML,
+        // pa "<img onerror=...>" iz baze ostaje obican tekst
+        function dodajTekst(roditelj, tekst, tag, klasa) {
+            const el = document.createElement(tag);
+            if (klasa) el.className = klasa;
+            el.textContent = tekst;
+            roditelj.appendChild(el);
+            return el;
+        }
+
+        pripremiPretragu('trazitrku', 'rezultatiTrke', '/Dogadjaj/Pretraga?upit=', function (a, t) {
+            // odrzana trka vodi pravo na rezultate, nadolazeca na stranicu trke
+            a.href = t.prosla
+                ? '/Rezultat/RangLista?dogadjajId=' + encodeURIComponent(t.id)
+                : '/Dogadjaj/Detalji/' + encodeURIComponent(t.id);
+            a.classList.add('d-flex', 'justify-content-between', 'align-items-center', 'gap-3');
+            dodajTekst(a, t.naziv, 'strong');
+
+            const datum = t.prosla ? '🏆 ' + t.datum : t.datum;
+            const detalj = [t.lokacija, datum].filter(Boolean).join(' · ');
+            if (detalj) dodajTekst(a, detalj, 'small', 'text-muted');
+        });
+
+        pripremiPretragu('trazitrkaca', 'rezultatiPretrage', '/Trkac/Pretraga?upit=', function (a, t) {
+            a.href = '/Trkac/Profil/' + encodeURIComponent(t.id);
+            a.classList.add('d-flex', 'justify-content-between', 'align-items-center', 'gap-3');
+            dodajTekst(a, t.imePrezime, 'strong');
+
+            const detalj = [t.tim, t.grad].filter(Boolean).join(' · ');
+            if (detalj) dodajTekst(a, detalj, 'small', 'text-muted');
+        });
+    </script>
+}

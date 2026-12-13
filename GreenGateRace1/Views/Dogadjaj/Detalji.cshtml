@@ -1,0 +1,174 @@
+﻿@model GreenGateRace1.Models.Dogadjaj.DogadjajDetaljiViewModel
+
+@{
+    ViewData["Title"] = Model.Naziv;
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- poster -->
+        <div class="poster-okvir mb-3">
+            @if (!string.IsNullOrEmpty(Model.Slika))
+            {
+                <img src="@Model.Slika" class="w-100" style="max-height: 400px; object-fit: cover; display: block;" alt="@Model.Naziv" />
+            }
+            else
+            {
+                <div class="w-100 d-flex align-items-center justify-content-center karta-slika-placeholder" style="height: 300px;">
+                    <partial name="_ZnakCilja" />
+                </div>
+            }
+        </div>
+
+        <!-- naslov i oznake -->
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <h1 class="h2 mb-0">@Model.Naziv</h1>
+            <span class="znacka znacka-neutralna znacka-bez-tacke znacka-velika">@Model.TipTrke</span>
+        </div>
+
+        @if (Model.Status == Domen.StatusDogadjaja.Otkazan)
+        {
+            <div class="alert alert-danger">Ovaj događaj je otkazan.</div>
+        }
+
+        <div class="meta-red">
+            <span><partial name="_Ikona" model='"kalendar"' />@Model.DatumOdrzavanja.ToString("dd.MM.yyyy")</span>
+            <span><partial name="_Ikona" model='"lokacija"' />@Model.Lokacija</span>
+        </div>
+
+        <p>@Model.Opis</p>
+
+        <div class="rok-prijave">
+            Rok za prijavu: <strong>@Model.RokPrijave.ToString("dd.MM.yyyy")</strong>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a asp-action="StartnaLista" asp-route-id="@Model.DogadjajID"
+               class="btn btn-outline-primary d-inline-flex align-items-center">
+                <partial name="_Ikona" model='"lista"' />Startna lista
+            </a>
+            @if (Model.DatumOdrzavanja.Date <= DateTime.Today)
+            {
+                <a asp-controller="Rezultat" asp-action="RangLista" asp-route-dogadjajId="@Model.DogadjajID"
+                   class="btn btn-outline-primary d-inline-flex align-items-center">
+                    <partial name="_Ikona" model='"pehar"' />Rezultati
+                </a>
+            }
+        </div>
+
+        @if (Model.MozeUpravljati)
+        {
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a asp-action="Izmeni" asp-route-id="@Model.DogadjajID"
+                   class="btn btn-outline-secondary">Izmeni</a>
+
+                @if (Model.DatumOdrzavanja.Date <= DateTime.Today)
+                {
+                    <a asp-controller="Rezultat" asp-action="Uvezi" asp-route-dogadjajId="@Model.DogadjajID"
+                       class="btn btn-primary">Uvezi rezultate</a>
+                }
+
+                @if (Model.Status != Domen.StatusDogadjaja.Otkazan && Model.Status != Domen.StatusDogadjaja.Zavrsen)
+                {
+                    <form asp-action="Otkazi" asp-route-id="@Model.DogadjajID" method="post"
+                          data-naslov="Otkazivanje događaja"
+                          data-poruka="Otkazivanjem se otkazuju sve prijave. Nastaviti?"
+                          data-dugme="Otkaži događaj" data-stil="btn-danger">
+                        <button type="submit" class="btn btn-outline-danger">Otkaži događaj</button>
+                    </form>
+                }
+
+                <form asp-action="Obrisi" asp-route-id="@Model.DogadjajID" method="post"
+                      data-naslov="Brisanje događaja"
+                      data-poruka="Događaj će biti trajno obrisan. Nastaviti?"
+                      data-dugme="Obriši" data-stil="btn-danger">
+                    <button type="submit" class="btn btn-outline-danger">Obriši</button>
+                </form>
+            </div>
+        }
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Kategorije</h5>
+            </div>
+            <div class="card-body">
+                @if (!Model.Kategorije.Any())
+                {
+                    <p class="text-muted">Još nema kategorija.</p>
+                }
+                else
+                {
+                    @foreach (var kat in Model.Kategorije)
+                    {
+                        //Razor enkodira HTML, ali ne stiti kontekst JavaScripta, pa sam ta mesta rucno zastitio
+                        var poruka = $"Prijavljujete se na kategoriju {kat.Naziv} ({kat.Distanca} km). Kotizacija: {kat.TrenutnaKotizacija:N2} din.";
+
+                        // procenat popunjenosti za traku (0-100, minimum 3% ako ima prijava da se traka vidi)
+                        var popunjeno = kat.MaksUcesnika > 0
+                        ? (int)Math.Round(100.0 * kat.BrojPrijavljenih / kat.MaksUcesnika)
+                        : 0;
+                        if (kat.BrojPrijavljenih > 0 && popunjeno < 3) { popunjeno = 3; }
+                        if (popunjeno > 100) { popunjeno = 100; }
+
+                        <div class="kategorija-kutija">
+                            <div class="kat-zaglavlje">
+                                <strong>@kat.Naziv</strong>
+                                <span class="znacka znacka-akcent znacka-bez-tacke">@kat.Distanca km</span>
+                            </div>
+
+                            <div class="kat-cena">@kat.TrenutnaKotizacija.ToString("0.##") <small>din</small></div>
+
+                            <div class="popunjenost" role="progressbar" aria-valuenow="@popunjeno" aria-valuemin="0" aria-valuemax="100">
+                                <span style="width: @(popunjeno)%"></span>
+                            </div>
+                            <div class="kat-red">
+                                <partial name="_Ikona" model='"ucesnici"' />@kat.BrojPrijavljenih / @kat.MaksUcesnika mesta
+                            </div>
+
+                            @if (User.Identity!.IsAuthenticated && !Model.KorisnikJeOrganizator)
+                            {
+                                <form asp-controller="Prijava" asp-action="Prijavi" method="post" class="mt-3"
+                                      data-naslov="Potvrda prijave" data-poruka="@poruka" data-dugme="Prijavi se">
+                                    <input type="hidden" name="kategorijaId" value="@kat.KategorijaID" />
+                                    <button type="submit" class="btn btn-success btn-sm w-100"
+                                            @(!kat.ImaMesta || !Model.PrijaveSuOtvorene ? "disabled" : "")>
+                                        @(!Model.PrijaveSuOtvorene ? "Prijave zatvorene" : kat.ImaMesta ? "Prijavi se" : "Mesta popunjena")
+                                    </button>
+                                </form>
+                            }
+
+                            @if (Model.MozeUpravljati)
+                            {
+                                <div class="d-flex flex-wrap gap-2 mt-3">
+                                    <a asp-controller="Kategorija" asp-action="Izmeni"
+                                       asp-route-id="@kat.KategorijaID"
+                                       class="btn btn-outline-secondary btn-sm">Izmeni</a>
+                                    <a asp-controller="CenovniPeriod" asp-action="Upravljaj"
+                                       asp-route-kategorijaId="@kat.KategorijaID"
+                                       class="btn btn-outline-secondary btn-sm">Cene</a>
+                                    <form asp-controller="Kategorija" asp-action="Obrisi"
+                                          asp-route-id="@kat.KategorijaID" method="post"
+                                          data-naslov="Brisanje kategorije"
+                                          data-poruka="Kategorija će biti obrisana. Nastaviti?"
+                                          data-dugme="Obriši" data-stil="btn-danger">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Obriši</button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+                @if (Model.MozeUpravljati)
+                {
+                    <a asp-controller="Kategorija" asp-action="Kreiraj"
+                       asp-route-dogadjajId="@Model.DogadjajID"
+                       class="btn btn-outline-primary btn-sm w-100 mt-2">
+                        + Dodaj kategoriju
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+﻿@model Domen.StatusPlacanja
+
+@switch (Model)
+{
+    case Domen.StatusPlacanja.Nije:
+        <span class="znacka znacka-greska">Nije plaćeno</span>
+        break;
+    case Domen.StatusPlacanja.Placeno:
+        <span class="znacka znacka-uspeh">Plaćeno</span>
+        break;
+    case Domen.StatusPlacanja.NaCekanju:
+        <span class="znacka znacka-upozorenje">U obradi</span>
+        break;
+    case Domen.StatusPlacanja.Vraceno:
+        <span class="znacka znacka-neutralna">Vraćeno</span>
+        break;
+}

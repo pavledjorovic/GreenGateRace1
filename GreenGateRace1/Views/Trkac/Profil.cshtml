@@ -1,0 +1,95 @@
+﻿@model GreenGateRace1.Models.Trkac.JavniProfilViewModel
+
+@{
+    ViewData["Title"] = Model.ImePrezime;
+}
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <<div class="mb-3">
+                    @if (!string.IsNullOrEmpty(Model.Slika))
+                    {
+                        <img src="@Model.Slika" class="rounded-circle" style="width: 100px; height: 100px; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <div class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center"
+                             style="width: 100px; height: 100px; font-size: 36px;">
+                            @Model.Ime.Substring(0, 1)@Model.Prezime.Substring(0, 1)
+                        </div>
+                    }
+                </div>
+                <h4>@Model.ImePrezime</h4>
+
+                <div class="mt-3">
+                    <span class="badge fs-6 px-3 py-2" style="background-color: @Model.Rang.Boja;">
+                        @Model.Rang.Ikonica @Model.Rang.Naziv rang
+                    </span>
+                </div>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Grad</span>
+                    <strong>@(Model.Grad ?? "-")</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Tim</span>
+                    <strong>@(Model.Tim ?? "-")</strong>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Istorija trka</h5>
+            </div>
+            <div class="card-body">
+                @if (!Model.Istorija.Any())
+                {
+                    <p class="text-muted mb-0">Još nema završenih trka.</p>
+                }
+                else
+                {
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Trka</th>
+                                <th>Kategorija</th>
+                                <th>Datum</th>
+                                <th>Vreme</th>
+                                <th>Plasman</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in Model.Istorija)
+                            {
+                                <tr data-href="@Url.Action("RangLista", "Rezultat", new { dogadjajId = t.DogadjajID })">
+                                    <td><strong>@t.NazivDogadjaja</strong></td>
+                                    <td>@t.NazivKategorije</td>
+                                    <td>@t.DatumTrke.ToString("dd.MM.yyyy")</td>
+                                    <td>@t.VremeFormatiran</td>
+                                    <td>
+                                        <strong>
+                                            <a asp-controller="Rezultat" asp-action="RangLista" asp-route-dogadjajId="@t.DogadjajID"
+                                               class="text-reset text-decoration-none">@t.NazivDogadjaja</a>
+                                        </strong>
+                                    </td>
+                                    <td>
+                                        @if (t.Plasman.HasValue)
+                                        {
+                                            <span class="znacka znacka-akcent">@t.Plasman. mesto</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>

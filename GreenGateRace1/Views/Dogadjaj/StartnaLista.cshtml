@@ -1,0 +1,141 @@
+﻿@model GreenGateRace1.Models.Dogadjaj.StartnaListaViewModel
+
+@{
+    ViewData["Title"] = "Startna lista";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Startna lista</h2>
+        <p class="text-muted mb-0">
+            @Model.NazivDogadjaja — @Model.DatumOdrzavanja.ToString("dd.MM.yyyy") — @Model.Lokacija
+        </p>
+    </div>
+    <a asp-action="Detalji" asp-route-id="@Model.DogadjajID" class="btn btn-outline-secondary">
+        ← Nazad na trku
+    </a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="mb-0">@Model.UkupnoPrijavljenih</h3>
+                <small class="text-muted">Prijavljenih</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="mb-0 text-success">@Model.UkupnoPlacenih</h3>
+                <small class="text-muted">Plaćenih kotizacija</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Ucesnici.Any())
+{
+    <div class="alert alert-info">Još nema prijavljenih učesnika.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Startni broj</th>
+                    <th>Ime i prezime</th>
+                    <th>Pol</th>
+                    <th>Tim</th>
+                    <th>Grad</th>
+                    <th>Zemlja</th>
+                    <th>Kategorija</th>
+                    <th>Kotizacija</th>
+                    @if (Model.MozeUpravljati)
+                    {
+                        <th></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ucesnik in Model.Ucesnici)
+                {
+                    <tr>
+                        <td>@ucesnik.RedniBroj</td>
+                        <td>
+                            @if (ucesnik.StartniBroj.HasValue)
+                            {
+                                <strong>@ucesnik.StartniBroj</strong>
+                                @(Model.BrojeviKonacni ? "" : "*")
+                            }
+                            else
+                            {
+                                <span class="text-muted">–</span>
+                            }
+                        </td>
+                        <td><strong>@ucesnik.ImePrezime</strong></td>
+                        <td>@(ucesnik.Pol == Domen.Pol.Muski ? "M" : "Ž")</td>
+                        <td>@(ucesnik.Tim ?? "-")</td>
+                        <td>@(ucesnik.Grad ?? "-")</td>
+                        <td>@ucesnik.Zemlja</td>
+                        <td><span class="znacka znacka-neutralna znacka-bez-tacke">@ucesnik.Kategorija</span></td>
+                        <td>
+                            @if (ucesnik.JePlaceno)
+                            {
+                                <span class="znacka znacka-uspeh">Plaćeno</span>
+                            }
+                            else
+                            {
+                                <span class="znacka znacka-greska">Nije plaćeno</span>
+                            }
+                        </td>
+                        @if (Model.MozeUpravljati)
+                        {
+                            <td>
+                                <div class="d-flex gap-1">
+                                    @if (!ucesnik.JePlaceno)
+                                    {
+                                        <form asp-controller="Placanje" asp-action="PotvrdiUplatu" method="post"
+                                              data-poruka="Potvrditi uplatu za @ucesnik.ImePrezime?" data-dugme="Potvrdi uplatu">
+                                            <input type="hidden" name="prijavaId" value="@ucesnik.PrijavaID" />
+                                            <button type="submit" class="btn btn-success btn-sm">Potvrdi uplatu</button>
+                                        </form>
+                                    }
+                                    @if (ucesnik.JePlaceno)
+                                    {
+                                        <form asp-controller="Prijava" asp-action="Otkazi" method="post"
+                                              data-poruka="Otkazati prijavu za @ucesnik.ImePrezime? Uplata je već evidentirana, a povraćaj novca dogovarate sa učesnikom."
+                                              data-dugme="Otkaži prijavu" data-stil="btn-danger">
+                                            <input type="hidden" name="prijavaId" value="@ucesnik.PrijavaID" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Otkaži</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Prijava" asp-action="Obrisi" method="post"
+                                              data-poruka="Obrisati prijavu za @ucesnik.ImePrezime?"
+                                              data-dugme="Obriši" data-stil="btn-danger">
+                                            <input type="hidden" name="prijavaId" value="@ucesnik.PrijavaID" />
+                                            <button type="submit" class="btn btn-danger btn-sm">Obriši</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (!Model.BrojeviKonacni)
+    {
+        <p class="text-muted small">* Startni brojevi su privremeni i konačno se određuju po isteku prijava, redom po vremenu uplate.</p>
+    }
+    else
+    {
+        <p class="text-muted small">Startni brojevi su konačni. Uplate potvrđene nakon isteka prijava dobijaju sledeći slobodan broj.</p>
+    }
+}

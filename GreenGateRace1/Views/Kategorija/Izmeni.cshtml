@@ -1,0 +1,68 @@
+﻿@model GreenGateRace1.Models.Kategorije.KreirajKategorijuViewModel
+
+@{
+    ViewData["Title"] = "Izmeni kategoriju";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <h2 class="mb-4">Izmeni kategoriju</h2>
+
+        <form asp-action="Izmeni" method="post">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <input type="hidden" asp-for="DogadjajID" />
+
+            <div class="mb-3">
+                <label asp-for="Naziv" class="form-label"></label>
+                <input asp-for="Naziv" class="form-control" />
+                <span asp-validation-for="Naziv" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Distanca" class="form-label"></label>
+                <input asp-for="Distanca" class="form-control" type="number" step="0.1" />
+                <span asp-validation-for="Distanca" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Opis" class="form-label"></label>
+                <textarea asp-for="Opis" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Opis" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Kotizacija" class="form-label"></label>
+                    <input asp-for="Kotizacija" class="form-control" type="number" step="100" />
+                    <span asp-validation-for="Kotizacija" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="MaksUcesnika" class="form-label"></label>
+                    <input asp-for="MaksUcesnika" class="form-control" type="number" />
+                    <span asp-validation-for="MaksUcesnika" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PocetniStartniBroj" class="form-label"></label>
+                <input asp-for="PocetniStartniBroj" class="form-control" type="number" />
+                <div class="form-text">
+                    Brojevi ove kategorije idu od ovog broja do (broj + maks. učesnika − 1).
+                    Opsezi kategorija jednog događaja ne smeju da se preklapaju.
+                </div>
+                <span asp-validation-for="PocetniStartniBroj" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-warning">Sačuvaj izmene</button>
+                <a asp-controller="Dogadjaj" asp-action="Detalji" asp-route-id="@Model.DogadjajID"
+                   class="btn btn-outline-secondary">Odustani</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

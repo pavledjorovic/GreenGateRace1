@@ -1,0 +1,161 @@
+﻿@model GreenGateRace1.Models.Dogadjaj.KreirajDogadjajViewModel
+
+@{
+    ViewData["Title"] = "Izmeni trku";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <h2 class="mb-4">Izmeni trku</h2>
+
+        <form asp-action="Izmeni" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Naziv" class="form-label"></label>
+                <input asp-for="Naziv" class="form-control" />
+                <span asp-validation-for="Naziv" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Opis" class="form-label"></label>
+                <textarea asp-for="Opis" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Opis" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Lokacija" class="form-label"></label>
+                <input asp-for="Lokacija" class="form-control" />
+                <span asp-validation-for="Lokacija" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Nova slika (opciono, zamenjuje trenutnu)</label>
+
+                @if (!string.IsNullOrEmpty(Model.TrenutnaSlika))
+                {
+                    <div class="mb-2">
+                        <small class="text-muted d-block mb-1">Trenutna slika:</small>
+                        <img src="@Model.TrenutnaSlika" class="img-fluid rounded" style="max-height: 150px;" />
+                    </div>
+                }
+
+                <input type="file" id="izborSlike" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                <div class="text-muted mt-1" style="font-size: 13px;">Izaberi sliku, zatim je centriraj u okviru koji se pojavi ispod.</div>
+
+                <div id="oblastKropovanja" class="mt-3" style="display:none;">
+                    <div style="max-height: 400px; overflow: hidden;">
+                        <img id="slikaZaKropovanje" style="max-width: 100%;" />
+                    </div>
+                    <button type="button" id="potvrdiKropovanje" class="btn btn-success btn-sm mt-2">✓ Potvrdi izbor</button>
+                    <button type="button" id="otkaziKropovanje" class="btn btn-outline-secondary btn-sm mt-2">Otkaži</button>
+                </div>
+
+                <div id="pregledSlike" class="mt-2" style="display:none;">
+                    <small class="text-muted d-block mb-1">Nova slika:</small>
+                    <img id="konacnaSlika" class="img-fluid rounded" style="max-height: 200px;" />
+                    <br />
+                    <button type="button" id="promeniSliku" class="btn btn-outline-secondary btn-sm mt-1">Promeni sliku</button>
+                </div>
+
+                <!-- Skriveno polje koje se stvarno šalje serveru -->
+                <input type="file" asp-for="SlikaFajl" id="stvarniInputSlike" style="display:none;" />
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DatumOdrzavanja" class="form-label"></label>
+                    <input asp-for="DatumOdrzavanja" class="form-control" type="date" />
+                    <span asp-validation-for="DatumOdrzavanja" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="RokPrijave" class="form-label"></label>
+                    <input asp-for="RokPrijave" class="form-control" type="date" />
+                    <span asp-validation-for="RokPrijave" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TipTrke" class="form-label"></label>
+                <select asp-for="TipTrke" class="form-select"
+                        asp-items="Html.GetEnumSelectList<Domen.TipTrke>()">
+                </select>
+                <span asp-validation-for="TipTrke" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-warning">Sačuvaj izmene</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Odustani</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+    <script>
+        (function () {
+            const izborSlike = document.getElementById('izborSlike');
+            const oblastKropovanja = document.getElementById('oblastKropovanja');
+            const slikaZaKropovanje = document.getElementById('slikaZaKropovanje');
+            const pregledSlike = document.getElementById('pregledSlike');
+            const konacnaSlika = document.getElementById('konacnaSlika');
+            const stvarniInput = document.getElementById('stvarniInputSlike');
+            let cropper = null;
+
+            izborSlike.addEventListener('change', function () {
+                const fajl = izborSlike.files[0];
+                if (!fajl) return;
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    slikaZaKropovanje.src = e.target.result;
+                    oblastKropovanja.style.display = 'block';
+                    pregledSlike.style.display = 'none';
+
+                    if (cropper) cropper.destroy();
+                    cropper = new Cropper(slikaZaKropovanje, {
+                        aspectRatio: 3 / 4,
+                        viewMode: 1,
+                        autoCropArea: 1
+                    });
+                };
+                reader.readAsDataURL(fajl);
+            });
+
+            document.getElementById('potvrdiKropovanje').addEventListener('click', function () {
+                if (!cropper) return;
+
+                cropper.getCroppedCanvas({ width: 900, height: 1200 }).toBlob(function (blob) {
+                    const noviFajl = new File([blob], "slika-dogadjaja.jpg", { type: 'image/jpeg' });
+
+                    const dt = new DataTransfer();
+                    dt.items.add(noviFajl);
+                    stvarniInput.files = dt.files;
+
+                    konacnaSlika.src = URL.createObjectURL(blob);
+                    pregledSlike.style.display = 'block';
+                    oblastKropovanja.style.display = 'none';
+
+                    cropper.destroy();
+                    cropper = null;
+                }, 'image/jpeg', 0.9);
+            });
+
+            document.getElementById('otkaziKropovanje').addEventListener('click', function () {
+                if (cropper) { cropper.destroy(); cropper = null; }
+                oblastKropovanja.style.display = 'none';
+                izborSlike.value = '';
+            });
+
+            document.getElementById('promeniSliku')?.addEventListener('click', function () {
+                pregledSlike.style.display = 'none';
+                izborSlike.value = '';
+                stvarniInput.value = '';
+                izborSlike.click();
+            });
+        })();
+    </script>
+}

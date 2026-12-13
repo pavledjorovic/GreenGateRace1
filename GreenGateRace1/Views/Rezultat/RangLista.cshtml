@@ -1,0 +1,102 @@
+﻿@model Domen.Dogadjaj
+
+@{
+    ViewData["Title"] = "Rezultati";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Rezultati</h2>
+        <p class="text-muted mb-0">
+            @Model.Naziv — @Model.DatumOdrzavanja.ToString("dd.MM.yyyy") — @Model.Lokacija
+        </p>
+    </div>
+    @if (Model.DatumOdrzavanja.Date < DateTime.Today)
+    {
+        <a asp-controller="Dogadjaj" asp-action="Index" asp-route-tab="prosle"
+           class="btn btn-outline-secondary">← Sve prošle trke</a>
+    }
+    else
+    {
+        <a asp-controller="Dogadjaj" asp-action="Detalji" asp-route-id="@Model.DogadjajID"
+           class="btn btn-outline-secondary">← Nazad na trku</a>
+    }
+</div>
+
+@foreach (var kategorija in Model.Kategorije.OrderBy(k => k.Distanca))
+{
+    var rezultati = kategorija.Prijave
+        .Where(p => p.Rezultat != null)
+        .OrderBy(p => p.Rezultat!.Zavrsio ? 0 : 1)
+        .ThenBy(p => p.Rezultat!.Plasman)
+        .ToList();
+
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between">
+            <h5 class="mb-0">@kategorija.Naziv (@kategorija.Distanca km)</h5>
+            <span>@rezultati.Count(p => p.Rezultat!.Zavrsio) završilo</span>
+        </div>
+        <div class="card-body p-0">
+            @if (!rezultati.Any())
+            {
+                <p class="text-muted p-3 mb-0">Još nema rezultata za ovu kategoriju.</p>
+            }
+            else
+            {
+                <table class="table table-striped table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Plasman</th>
+                            <th>Ime i prezime</th>
+                            <th>Pol</th>
+                            <th>Tim</th>
+                            <th>Vreme</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in rezultati)
+                        {
+                            <tr>
+                                <td>
+                                    @if (!p.Rezultat!.Zavrsio)
+                                    {
+                                        <span class="znacka znacka-neutralna">DNF</span>
+                                    }
+                                    else if (p.Rezultat.PlasmanPola == 1)
+                                    {
+                                        <span class="fs-5">🥇</span>
+                                    }
+                                    else if (p.Rezultat.PlasmanPola == 2)
+                                    {
+                                        <span class="fs-5">🥈</span>
+                                    }
+                                    else if (p.Rezultat.PlasmanPola == 3)
+                                    {
+                                        <span class="fs-5">🥉</span>
+                                    }
+                                    else
+                                    {
+                                        <strong>@p.Rezultat.PlasmanPola.</strong>
+                                    }
+                                </td>
+                                <td><strong>@p.Trkac?.ImePrezime</strong></td>
+                                <td>@(p.Trkac?.Pol == Domen.Pol.Muski ? "M" : "Ž")</td>                               
+                                <td>@(p.Trkac?.Tim ?? "-")</td>
+                                <td>
+                                    @if (p.Rezultat.Zavrsio)
+                                    {
+                                        <strong>@p.Rezultat.VremeFormatiran</strong>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}

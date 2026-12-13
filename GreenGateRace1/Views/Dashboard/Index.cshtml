@@ -1,0 +1,114 @@
+﻿@model GreenGateRace1.Models.Dashboard.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Dashboard organizatora</h2>
+    <a asp-action="PodesavanjaUplate" class="btn btn-outline-primary">Podešavanja uplate</a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="mb-0">@Model.UkupnoDogadjaja</h3>
+                <small class="text-muted">Događaja</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="mb-0 text-primary">@Model.UkupnoPrijavljenih</h3>
+                <small class="text-muted">Ukupno prijavljenih</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="mb-0 text-success">@Model.UkupanPrihod.ToString("N2") RSD</h3>
+                <small class="text-muted">Ukupan prihod</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Redovi.Any())
+{
+    <div class="alert alert-info">
+        Još nemate kreiranih događaja.
+        <a asp-controller="Dogadjaj" asp-action="Kreiraj">Kreirajte prvi!</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Naziv</th>
+                    <th>Datum</th>
+                    <th>Status</th>
+                    <th>Kategorije</th>
+                    <th>Prijavljeni</th>
+                    <th>Plaćeno</th>
+                    <th>Prihod</th>
+                    <th>Akcije</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var red in Model.Redovi)
+                {
+                    <tr class="@(red.JeProsla ? "text-muted" : "")">
+                        <td><strong>@red.Naziv</strong></td>
+                        <td>@red.DatumOdrzavanja.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            @if (red.Status == Domen.StatusDogadjaja.Otkazan)
+                            {
+                                <span class="znacka znacka-greska">Otkazan</span>
+                            }
+                            else if (red.JeProsla)
+                            {
+                                <span class="znacka znacka-neutralna">Završen</span>
+                            }
+                            else if (red.BrojeviKonacni)
+                            {
+                                <span class="znacka znacka-neutralna">Prijave zatvorene</span>
+                            }
+                            else
+                            {
+                                <span class="znacka znacka-uspeh">Prijave otvorene</span>
+                            }
+                        </td>
+                        <td>@red.BrojKategorija</td>
+                        <td>@red.BrojPrijavljenih</td>
+                        <td>
+                            @red.BrojPlacenih / @red.BrojPrijavljenih
+                            @if (red.BrojPrijavljenih > 0)
+                            {
+                                <div class="progress mt-1" style="height: 5px;">
+                                    <div class="progress-bar bg-success"
+                                         style="width: @(red.BrojPlacenih * 100 / red.BrojPrijavljenih)%">
+                                    </div>
+                                </div>
+                            }
+                        </td>
+                        <td><strong>@red.Prihod.ToString("N2") RSD</strong></td>
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap">
+                                <a asp-controller="Dogadjaj" asp-action="Detalji" asp-route-id="@red.DogadjajID"
+                                   class="btn btn-outline-primary btn-sm">Trka</a>
+                                <a asp-controller="Dogadjaj" asp-action="StartnaLista" asp-route-id="@red.DogadjajID"
+                                   class="btn btn-outline-secondary btn-sm">Lista</a>
+                                <a asp-controller="Rezultat" asp-action="RangLista" asp-route-dogadjajId="@red.DogadjajID"
+                                   class="btn btn-outline-success btn-sm">Rezultati</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

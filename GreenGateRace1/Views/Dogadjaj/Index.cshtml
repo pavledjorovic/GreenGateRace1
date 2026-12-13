@@ -1,0 +1,154 @@
+﻿@model GreenGateRace1.Models.Dogadjaj.TrkeViewModel
+
+@{
+    ViewData["Title"] = "Trke";
+    bool prosleAktivno = Model.Tab == "prosle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Nadolazeće trke</h2>
+    @if (User.IsInRole("Organizator") || User.IsInRole("Admin"))
+    {
+        <a asp-action="Kreiraj" class="btn btn-success">+ Nova trka</a>
+    }
+</div>
+
+
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="nav-link @(!prosleAktivno ? "active" : "")" asp-action="Index">Nadolazeće</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(prosleAktivno ? "active" : "")" asp-action="Index" asp-route-tab="prosle">Prošle</a>
+    </li>
+</ul>
+
+@if (!prosleAktivno)
+{
+    @* filter po tipu trke *@
+    <form method="get" class="mb-4 d-flex gap-2 align-items-center">
+        <label for="tip" class="mb-0">Tip trke:</label>
+        <select id="tip" name="tip" class="form-select w-auto" onchange="this.form.submit()">
+            <option value="">Sve</option>
+            @foreach (var t in Enum.GetValues<Domen.TipTrke>())
+            {
+                <option value="@t" selected="@(Model.Tip == t)">@t</option>
+            }
+        </select>
+    </form>
+
+    @if (!Model.Nadolazece.Any())
+    {
+        <div class="alert alert-info">Trenutno nema nadolazećih trka.</div>
+    }
+
+    @foreach (var mesec in Model.Nadolazece)
+    {
+        <h4 class="mt-4 mb-3">@mesec.Naslov</h4>
+        <div class="row">
+            @foreach (var trka in mesec.Trke)
+            {
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="card h-100 shadow-sm position-relative karta-dogadjaja">
+                        @if (!string.IsNullOrEmpty(trka.Slika))
+                        {
+                            <img src="@trka.Slika" class="karta-slika" />
+                        }
+                        else
+                        {
+                            <div class="karta-slika karta-slika-placeholder d-flex align-items-center justify-content-center">
+                                <partial name="_ZnakCilja" />
+                            </div>
+                        }
+                        <div class="card-body">
+                            <span class="znacka znacka-neutralna znacka-bez-tacke mb-2">@trka.Tip</span>
+                            <h5 class="card-title">
+                                <a asp-action="Detalji" asp-route-id="@trka.DogadjajID"
+                                   class="stretched-link text-decoration-none text-reset">@trka.Naziv</a>
+                            </h5>
+                            <p class="text-muted mb-1"><i>📅 @trka.Datum.ToString("dd.MM.yyyy")</i></p>
+                            <p class="text-muted"><i>📍 @trka.Lokacija</i></p>
+                        </div>
+                        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                            <small class="text-muted">Rok prijave: @trka.RokPrijave.ToString("dd.MM.yyyy")</small>
+                            @if (!trka.PrijaveSuOtvorene)
+                            {
+                                <span class="znacka znacka-neutralna">Prijave zatvorene</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+else
+{
+    @* filter po godini *@
+    <form method="get" class="mb-4 d-flex gap-2 align-items-center">
+        <input type="hidden" name="tab" value="prosle" />
+        <label for="godina" class="mb-0">Godina:</label>
+        <select id="godina" name="godina" class="form-select w-auto" onchange="this.form.submit()">
+            <option value="">Sve</option>
+            @foreach (var g in Model.DostupneGodine)
+            {
+                <option value="@g" selected="@(Model.Godina == g)">@g</option>
+            }
+        </select>
+    </form>
+
+    @if (!Model.Prosle.Any())
+    {
+        <div class="alert alert-info">Još nema održanih trka.</div>
+    }
+
+    @foreach (var godina in Model.Prosle)
+    {
+        <h4 class="mt-4 mb-3">@godina.Godina</h4>
+        <div class="row mb-2">
+            @foreach (var trka in godina.Trke)
+            {
+                <div class="col-6 col-md-4 col-lg-3 mb-4">
+                    <div class="card h-100 shadow-sm position-relative karta-dogadjaja @(trka.ImaRezultate ? "" : "opacity-75")">
+                        @if (!string.IsNullOrEmpty(trka.Slika))
+                        {
+                            <img src="@trka.Slika" class="karta-slika" loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="karta-slika karta-slika-placeholder d-flex align-items-center justify-content-center">
+                                <span style="font-size: 40px;">🏁</span>
+                            </div>
+                        }
+                        <div class="card-body">
+                            <span class="znacka znacka-neutralna znacka-bez-tacke mb-2">@trka.Tip</span>
+                            <h5 class="card-title">
+                                @if (trka.ImaRezultate)
+                                {
+                                    <a asp-controller="Rezultat" asp-action="RangLista" asp-route-dogadjajId="@trka.DogadjajID"
+                                       class="stretched-link text-decoration-none text-reset">@trka.Naziv</a>
+                                }
+                                else
+                                {
+                                    @trka.Naziv
+                                }
+                            </h5>
+                            <p class="text-muted mb-1"><i>📅 @trka.Datum.ToString("dd.MM.yyyy")</i></p>
+                            <p class="text-muted mb-0"><i>📍 @trka.Lokacija</i></p>
+                        </div>
+                        <div class="card-footer bg-white">
+                            @if (trka.ImaRezultate)
+                            {
+                                <small class="text-success fw-semibold">🏆 Pogledaj rezultate</small>
+                            }
+                            else
+                            {
+                                <span class="znacka znacka-neutralna">Rezultati uskoro</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}

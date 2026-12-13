@@ -1,0 +1,45 @@
+﻿@model List<Domen.Korisnik>
+
+@{
+    ViewData["Title"] = "Organizatori";
+}
+
+<h2 class="mb-3">Organizatori</h2>
+<p class="text-muted">
+    Račun na koji organizator prima kotizacije. Izmenu radi samo administrator.
+</p>
+
+<table class="table table-striped align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Ime i prezime</th>
+            <th>Email</th>
+            <th>Naziv primaoca</th>
+            <th>Račun</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var k in Model)
+        {
+            <tr>
+                <td>@k.ImePrezime</td>
+                <td>@k.Email</td>
+                @if (k.ImaRacunZaUplatu)
+                {
+                    <td>@k.NazivPrimaoca</td>
+                    <td>@GreenGateRace1.Servisi.RacunPomocnik.Formatiraj(k.RacunPrimaoca!)</td>
+                }
+                else
+                {
+                    <td colspan="2"><span class="znacka znacka-upozorenje">nije podešeno</span></td>
+                }
+                <td>
+                    <a asp-action="Racun" asp-route-id="@k.Id" class="btn btn-outline-primary btn-sm">
+                        Podesi račun
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,17 @@
+﻿@model Domen.StatusPrijave
+
+@switch (Model)
+{
+    case Domen.StatusPrijave.Podneta:
+        <span class="znacka znacka-upozorenje">Podneta</span>
+        break;
+    case Domen.StatusPrijave.Potvrdjena:
+        <span class="znacka znacka-uspeh">Potvrđena</span>
+        break;
+    case Domen.StatusPrijave.Otkazana:
+        <span class="znacka znacka-greska">Otkazana</span>
+        break;
+    case Domen.StatusPrijave.NaCekanju:
+        <span class="znacka znacka-neutralna">Lista čekanja</span>
+        break;
+}

@@ -1,0 +1,124 @@
+﻿@model GreenGateRace1.Models.Nalog.RegistracijaViewModel
+
+@{
+    ViewData["Title"] = "Registracija";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-4">Registracija</h2>
+
+        <form asp-action="Registracija" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Ime" class="form-label"></label>
+                <input asp-for="Ime" class="form-control" />
+                <span asp-validation-for="Ime" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Prezime" class="form-label"></label>
+                <input asp-for="Prezime" class="form-control" />
+                <span asp-validation-for="Prezime" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Pol" class="form-label"></label>
+                <select asp-for="Pol" class="form-select"
+                        asp-items="Html.GetEnumSelectList<Domen.Pol>()">
+                    <option value="">-- Izaberi pol --</option>
+                </select>
+                <span asp-validation-for="Pol" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Zemlja" class="form-label"></label>
+                <input asp-for="Zemlja" class="form-control" />
+                <span asp-validation-for="Zemlja" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="DatumRodjenja" class="form-label"></label>
+                <input asp-for="DatumRodjenja" class="form-control" type="date" />
+                <span asp-validation-for="DatumRodjenja" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Grad" class="form-label"></label>
+                <input asp-for="Grad" class="form-control" />
+                <span asp-validation-for="Grad" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tim" class="form-label"></label>
+                <input asp-for="Tim" class="form-control" />
+                <span asp-validation-for="Tim" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Lozinka" class="form-label"></label>
+                <input asp-for="Lozinka" class="form-control" />
+                <span asp-validation-for="Lozinka" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PotvrdaLozinke" class="form-label"></label>
+                <input asp-for="PotvrdaLozinke" class="form-control" />
+                <span asp-validation-for="PotvrdaLozinke" class="text-danger"></span>
+            </div>
+            <div class="mb-3 form-check">
+                <input asp-for="ZeliOrganizator" class="form-check-input" />
+                <label asp-for="ZeliOrganizator" class="form-check-label"></label>
+            </div>
+            <div id="podaciOrganizatora" class="border rounded p-3 mb-3" style="display:none">
+                <p class="text-muted small mb-3">
+                    Podaci o računu na koji stižu kotizacije za vaše događaje.
+                    Administrator ih proverava pri odobravanju zahteva.
+                </p>
+                <div class="mb-3">
+                    <label asp-for="NazivPrimaoca" class="form-label"></label>
+                    <input asp-for="NazivPrimaoca" class="form-control" />
+                    <span asp-validation-for="NazivPrimaoca" class="text-danger"></span>
+                </div>
+                <div class="mb-0">
+                    <label asp-for="RacunPrimaoca" class="form-label"></label>
+                    <input asp-for="RacunPrimaoca" class="form-control" placeholder="160-0000000000000-16" />
+                    <span asp-validation-for="RacunPrimaoca" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="SlikaFajl" class="form-label"></label>
+                <input asp-for="SlikaFajl" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Registruj se</button>
+        </form>
+
+        <div class="mt-3 text-center">
+            <p>Već imaš nalog? <a asp-action="Prijava">Prijavi se</a></p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        const kvacica = document.getElementById('ZeliOrganizator');
+        const blok = document.getElementById('podaciOrganizatora');
+
+        function osvezi() {
+            const aktivno = kvacica.checked;
+            blok.style.display = aktivno ? 'block' : 'none';
+            // onemogucena polja se ne salju, pa sakriveni unos ne pravi greske
+            blok.querySelectorAll('input').forEach(i => i.disabled = !aktivno);
+        }
+
+        kvacica.addEventListener('change', osvezi);
+        osvezi(); //pokreni i pri ucitavanju (vazno posle greske u formi)
+    </script>
+}

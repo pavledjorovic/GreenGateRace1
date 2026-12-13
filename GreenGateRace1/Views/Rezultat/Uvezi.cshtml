@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Uvoz rezultata";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <h2 class="mb-4">Uvoz rezultata</h2>
+        <p class="text-muted">@ViewBag.NazivDogadjaja</p>
+
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Format fajla</h5>
+            </div>
+            <div class="card-body">
+                <p>Fajl mora biti <strong>.xlsx</strong> ili <strong>.csv</strong> sa dve kolone:</p>
+                <table class="table table-bordered table-sm">
+                    <thead class="table-light">
+                        <tr><th>Email</th><th>Vreme</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>pavle@gmail.com</td><td>1:23:45</td></tr>
+                        <tr><td>marko@gmail.com</td><td>58:30</td></tr>
+                        <tr><td>ana@gmail.com</td><td>DNF</td></tr>
+                    </tbody>
+                </table>
+                <small class="text-muted">
+                    Prvi red (header) se preskače. Vreme u formatu h:mm:ss ili mm:ss.
+                    Za trkače koji nisu završili upišite DNF.
+                </small>
+            </div>
+        </div>
+
+        <form asp-action="Uvezi" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="dogadjajId" value="@ViewBag.DogadjajID" />
+
+            <div class="mb-3">
+                <label class="form-label">Izaberi fajl sa rezultatima</label>
+                <input type="file" name="fajl" class="form-control" accept=".csv,.xlsx" required />
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">Uvezi rezultate</button>
+                <a asp-controller="Dogadjaj" asp-action="Detalji" asp-route-id="@ViewBag.DogadjajID"
+                   class="btn btn-outline-secondary">Odustani</a>
+            </div>
+        </form>
+    </div>
+</div>

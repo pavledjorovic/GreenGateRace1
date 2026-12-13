@@ -1,0 +1,377 @@
+﻿@model GreenGateRace1.Models.Profil.ProfilViewModel
+
+@{
+    ViewData["Title"] = "Moj profil";
+}
+
+<!-- tab -->
+<ul class="nav nav-tabs mb-3" id="profilTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="pregled-tab" data-bs-toggle="tab" data-bs-target="#pregled"
+                type="button" role="tab">
+            Pregled
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="prijave-tab" data-bs-toggle="tab" data-bs-target="#prijave"
+                type="button" role="tab">
+            Moje prijave
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="istorija-tab" data-bs-toggle="tab" data-bs-target="#istorija"
+                type="button" role="tab">
+            Istorija trka
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="profilTabsContent">
+
+    <!-- dashboard-->
+    <div class="tab-pane fade show active" id="pregled" role="tabpanel">
+        <div class="row">
+            <!--leva kolona:podaci o korisnik-->
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-body text-center">
+                        <!--inicijali-->
+                        <div class="mb-3">
+                            @if (!string.IsNullOrEmpty(Model.Slika))
+                            {
+                                <img src="@Model.Slika" class="rounded-circle" style="width: 100px; height: 100px; object-fit: cover;" />
+                            }
+                            else
+                            {
+                                <div class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center"
+                                     style="width: 100px; height: 100px; font-size: 36px;">
+                                    @Model.Ime.Substring(0, 1)@Model.Prezime.Substring(0, 1)
+                                </div>
+                            }
+                        </div>
+                        <h4>@Model.ImePrezime</h4>
+                        <form asp-controller="Profil" asp-action="PromeniSliku" method="post"
+                              enctype="multipart/form-data" class="mt-2">
+                            <input type="file" name="slika" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-sm mb-2" />
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Promeni sliku</button>
+                        </form>
+                        <a asp-controller="Nalog" asp-action="PromeniLozinku"
+                           class="btn btn-outline-secondary btn-sm mt-2">Promeni lozinku</a>
+
+                        <div class="mt-3">
+                            <span class="badge fs-6 px-3 py-2" style="background-color: @Model.Rang.Boja;">
+                                @Model.Rang.Ikonica @Model.Rang.Naziv rang
+                            </span>
+                            @if (Model.SledeciRang != null)
+                            {
+                                <p class="text-muted mt-2 mb-0" style="font-size: 13px;">
+                                    Još @(Model.SledeciRang.PotrebnoTrka - Model.UkupnoTrka) trka do
+                                    @Model.SledeciRang.Ikonica @Model.SledeciRang.Naziv ranga
+                                </p>
+                            }
+                        </div>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Godine</span>
+                            <strong>@Model.Godine</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Grad</span>
+                            <strong>@(Model.Grad ?? "-")</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Tim</span>
+                            <strong>@(Model.Tim ?? "-")</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Član od</span>
+                            <strong>@Model.DatumRegistracije.ToString("MM.yyyy")</strong>
+                        </li>
+                    </ul>
+                    <!-- da li da stavim i na profilu trkaca zahtev za organizatora-->
+                    @*  @if (!User.IsInRole("Organizator") && !User.IsInRole("Admin"))
+                    {
+                        <div class="card mt-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Postani organizator</h6>
+                                @if (Model.ImaAktivanZahtev)
+                                {
+                                    <p class="small text-muted mb-0">
+                                        Tvoj zahtev je poslat i čeka odobrenje administratora.
+                                    </p>
+                                }
+                                else
+                                {
+                                    <p class="small text-muted">
+                                        Organizuješ trku? Pošalji zahtev i objavljuj trke, prati prijave i uplate.
+                                    </p>
+                                    <a asp-controller="ZahtevOrganizatora" asp-action="Novi" class="btn btn-outline-primary btn-sm">
+                                        Pošalji zahtev
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    }
+                            *@
+                </div>
+            </div>
+
+            <!--desna kolona:statistike i dostignuca-->
+            <div class="col-md-8">
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="broj-statistike">@Model.UkupnoTrka</div>
+                                <small class="text-muted">Završenih trka</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="broj-statistike">@Model.NadolazeceTrke</div>
+                                <small class="text-muted">Nadolazećih trka</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="broj-statistike">@Model.UkupnoKilometara.ToString("0.#")</div>
+                                <small class="text-muted">Ukupno kilometara</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">Dostignuća</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            @foreach (var bedz in Model.Bedzevi)
+                            {
+                                <div class="col-md-4 mb-3">
+                                    <div class="text-center p-2 rounded @(bedz.Osvojen ? "bedz-osvojen" : "")"
+                                         style="@(bedz.Osvojen ? "" : "opacity: 0.35;")"
+                                         title="@bedz.Opis">
+                                        <div style="font-size: 40px;">@bedz.Ikonica</div>
+                                        <strong>@bedz.Naziv</strong>
+                                        <p class="text-muted mb-0" style="font-size: 12px;">@bedz.Opis</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--MOJE PRIJAVE-->
+    <div class="tab-pane fade" id="prijave" role="tabpanel">
+        @if (!Model.Prijave.Any())
+        {
+            <div class="alert alert-info">
+                Još niste prijavljeni ni na jednu trku.
+                <a asp-controller="Dogadjaj" asp-action="Index">Pogledajte dostupne trke.</a>
+            </div>
+        }
+        else
+        {
+            var imaBrojeve = Model.Prijave.Any(p => p.StartniBroj.HasValue);
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Trka</th>
+                            <th>Kategorija</th>
+                            <th>Datum trke</th>
+                            @if (imaBrojeve)
+                            {
+                                <th>Startni broj</th>
+                            }
+                            <th>Status prijave</th>
+                            <th>Plaćanje</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.Prijave)
+                        {
+                            <tr data-href="@Url.Action("Detalji", "Dogadjaj", new { id = p.DogadjajID })">
+                                <td><strong>@p.NazivDogadjaja</strong></td>
+                                <td>@p.NazivKategorije</td>
+                                <td>@p.DatumTrke.ToString("dd.MM.yyyy")</td>
+                                @if (imaBrojeve)
+                                {
+                                    <td>
+                                        @if (p.StartniBroj.HasValue)
+                                        {
+                                            <span class="startni-broj">@p.StartniBroj</span>
+                                            @if (!p.BrojeviKonacni)
+                                            {
+                                                <small class="text-muted">(privremeno)</small>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">–</span>
+                                        }
+                                    </td>
+                                }
+                                <td><partial name="_StatusPrijave" model="p.Status" /></td>
+                                <td><partial name="_StatusPlacanja" model="p.StatusPlacanja" /></td>
+                                <td>
+                                    @if (p.StatusPlacanja == Domen.StatusPlacanja.Nije &&
+                                                                p.Status != Domen.StatusPrijave.Otkazana)
+                                    {
+                                        <a asp-controller="Placanje" asp-action="Pregled"
+                                           asp-route-prijavaId="@p.PrijavaID"
+                                           class="btn btn-success btn-sm">Plati</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <!-- ISTORIJA TRKA -->
+    <div class="tab-pane fade" id="istorija" role="tabpanel">
+        @{
+            var zavrsene = Model.Prijave.Where(p => p.VremeFormatiran != null).ToList();
+        }
+
+        <div class="mb-3" style="max-width: 400px;">
+            <input type="text" id="pretragaIstorije" class="form-control"
+                   placeholder="Pretraži po nazivu trke..." autocomplete="off" />
+        </div>
+
+        @if (!zavrsene.Any())
+        {
+            <p class="text-muted">Još nema završenih trka sa evidentiranim rezultatom.</p>
+        }
+        else
+        {
+            <table class="table table-hover" id="tabelaIstorije">
+                <thead>
+                    <tr>
+                        <th>Trka</th>
+                        <th>Kategorija</th>
+                        <th>Datum</th>
+                        <th>Vreme</th>
+                        <th>Plasman</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in zavrsene)
+                    {
+                        <tr data-naziv="@p.NazivDogadjaja.ToLower()"
+                            data-href="@Url.Action("RangLista", "Rezultat", new { dogadjajId = p.DogadjajID })">
+                            <td><strong>@p.NazivDogadjaja</strong></td>
+                            <td>@p.NazivKategorije</td>
+                            <td>@p.DatumTrke.ToString("dd.MM.yyyy")</td>
+                            <td>@p.VremeFormatiran</td>
+                            <td>
+                                @if (p.Plasman.HasValue)
+                                {
+                                    <span class="znacka znacka-akcent">@p.Plasman. mesto</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <p id="porukaBezRezultata" class="text-muted" style="display:none;">
+                Nema trka koje odgovaraju pretrazi.
+            </p>
+        }
+
+        @if (Model.Poredjenja.Any())
+        {
+            <hr class="my-4" />
+            <h5 class="mb-3">Napredak kroz godine</h5>
+            @foreach (var poredjenje in Model.Poredjenja)
+            {
+                <div class="poredjenje-blok" data-naziv="@poredjenje.NazivTrke.ToLower()">
+                    <h6 class="mb-2">@poredjenje.NazivTrke (~@poredjenje.Distanca km)</h6>
+                    <table class="table table-sm table-hover mb-4">
+                        <thead>
+                            <tr>
+                                <th>Godina</th>
+                                <th>Vreme</th>
+                                <th>Plasman</th>
+                                <th>Promena</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var izdanje in poredjenje.Izdanja)
+                            {
+                                <tr>
+                                    <td><strong>@izdanje.Godina</strong></td>
+                                    <td>@izdanje.VremeFormatiran</td>
+                                    <td>@izdanje.Plasman. mesto</td>
+                                    <td>
+                                        @if (izdanje.RazlikaPlasman.HasValue)
+                                        {
+                                            @if (izdanje.RazlikaPlasman < 0)
+                                            {
+                                                <span class="text-success">▲ @Math.Abs(izdanje.RazlikaPlasman.Value) mesta bolje</span>
+                                            }
+                                            else if (izdanje.RazlikaPlasman > 0)
+                                            {
+                                                <span class="text-danger">▼ @izdanje.RazlikaPlasman mesta lošije</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">= isto mesto</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const input = document.getElementById('pretragaIstorije');
+            if (!input) return;
+
+            input.addEventListener('input', function () {
+                const upit = input.value.trim().toLowerCase();
+
+                let ijednaVidljiva = false;
+                document.querySelectorAll('#tabelaIstorije tbody tr').forEach(function (red) {
+                    const prikazi = red.dataset.naziv.includes(upit);
+                    red.style.display = prikazi ? '' : 'none';
+                    if (prikazi) ijednaVidljiva = true;
+                });
+
+                const poruka = document.getElementById('porukaBezRezultata');
+                if (poruka) poruka.style.display = ijednaVidljiva ? 'none' : 'block';
+
+                document.querySelectorAll('.poredjenje-blok').forEach(function (blok) {
+                    blok.style.display = blok.dataset.naziv.includes(upit) ? '' : 'none';
+                });
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,106 @@
+﻿@model GreenGateRace1.Models.CenovniPeriodi.UpravljajPeriodimaViewModel
+
+@{
+    ViewData["Title"] = "Cenovni periodi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Cenovni periodi</h2>
+        <p class="text-muted mb-0">
+            @Model.NazivDogadjaja — kategorija <strong>@Model.NazivKategorije</strong>
+        </p>
+    </div>
+    <a asp-controller="Dogadjaj" asp-action="Detalji" asp-route-id="@Model.DogadjajID"
+       class="btn btn-outline-secondary">← Nazad na trku</a>
+</div>
+
+<div class="alert alert-info">
+    Osnovna kotizacija (kada nijedan period nije aktivan):
+    <strong>@Model.OsnovnaKotizacija din</strong>
+</div>
+
+<div class="row">
+    <div class="col-md-7">
+        <h5>Postojeći periodi</h5>
+        @if (!Model.Periodi.Any())
+        {
+            <p class="text-muted">Još nema definisanih perioda.</p>
+        }
+        else
+        {
+            <table class="table table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Od</th>
+                        <th>Do</th>
+                        <th>Cena</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var period in Model.Periodi)
+                    {
+                        <tr>
+                            <td>@period.DatumOd.ToString("dd.MM.yyyy")</td>
+                            <td>@period.DatumDo.ToString("dd.MM.yyyy")</td>
+                            <td><strong>@period.Cena din</strong></td>
+                            <td>
+                                @if (period.JeAktivan)
+                                {
+                                    <span class="znacka znacka-uspeh">Aktivan</span>
+                                }
+                                else if (period.DatumDo < DateTime.Now)
+                                {
+                                    <span class="znacka znacka-neutralna">Istekao</span>
+                                }
+                                else
+                                {
+                                    <span class="znacka znacka-akcent">Predstoji</span>
+                                }
+                            </td>
+                            <td>
+                                <form asp-action="Obrisi" method="post"
+                                      data-naslov="Brisanje perioda" data-poruka="Obrisati cenovni period?" data-dugme="Obriši" data-stil="btn-danger">
+                                    <input type="hidden" name="id" value="@period.CenovniPeriodID" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Obriši</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Dodaj novi period</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Dodaj" method="post">
+                    <input type="hidden" name="kategorijaId" value="@Model.KategorijaID" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Datum od</label>
+                        <input name="datumOd" class="form-control" type="date" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Datum do</label>
+                        <input name="datumDo" class="form-control" type="date" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Cena (din)</label>
+                        <input name="cena" class="form-control" type="number" step="100" min="0" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Dodaj period</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

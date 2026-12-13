@@ -1,0 +1,36 @@
+﻿@model GreenGateRace1.Models.Organizatori.RacunOrganizatoraViewModel
+
+@{
+    ViewData["Title"] = "Račun organizatora";
+}
+
+<h2 class="mb-1">Račun za uplatu</h2>
+<p class="text-muted">Organizator: <strong>@Model.ImePrezime</strong></p>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Racun" method="post">
+            <input type="hidden" asp-for="KorisnikID" />
+            <input type="hidden" asp-for="ImePrezime" />
+
+            <div class="mb-3">
+                <label asp-for="NazivPrimaoca" class="form-label"></label>
+                <input asp-for="NazivPrimaoca" class="form-control" />
+                <span asp-validation-for="NazivPrimaoca" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="RacunPrimaoca" class="form-label"></label>
+                <input asp-for="RacunPrimaoca" class="form-control" placeholder="160-0000000000000-16" />
+                <span asp-validation-for="RacunPrimaoca" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Sačuvaj</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Nazad</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

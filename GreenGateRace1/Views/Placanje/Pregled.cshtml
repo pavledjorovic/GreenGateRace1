@@ -1,0 +1,84 @@
+﻿@model GreenGateRace1.Models.Placanje.PlacanjeViewModel
+
+@{
+    ViewData["Title"] = "Plaćanje kotizacije";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-4">Plaćanje kotizacije</h2>
+
+        @if (Model.JePlaceno)
+        {
+            <div class="alert alert-success">
+                ✓ Kotizacija za ovu prijavu je već plaćena!
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                Skenirajte QR kod aplikacijom svoje banke (IPS skeniraj)
+                ili izvršite uplatu ručno prema podacima sa uplatnice.
+            </div>
+        }
+
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Nalog za uplatu</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-7">
+                        <table class="table table-borderless mb-0">
+                            <tr>
+                                <td class="text-muted">Uplatilac:</td>
+                                <td><strong>@Model.ImePrezimeTrkaca</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Primalac:</td>
+                                <td><strong>@Model.NazivPrimaoca</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Račun primaoca:</td>
+                                <td><strong>@Model.RacunPrimaoca</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Svrha uplate:</td>
+                                <td>@Model.SvrhaUplate</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Šifra plaćanja:</td>
+                                <td>189</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Poziv na broj:</td>
+                                <td><strong>00-@Model.PozivNaBroj</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Iznos:</td>
+                                <td class="fs-4 text-success"><strong>@Model.Iznos.ToString("N2") RSD</strong></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-5 text-center">
+                        <img src="@Url.Action("QrKod", new { prijavaId = Model.PrijavaID })"
+                             alt="NBS IPS QR kod" class="img-fluid border rounded"
+                             style="max-width: 220px;" />
+                        <p class="text-muted mt-2 mb-0"><small>NBS IPS QR — skeniraj i plati</small></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @if (!Model.JePlaceno)
+        {
+            <div class="alert alert-warning text-center">
+                <strong>Uplatite do @Model.RokPrijave.ToString("dd.MM.yyyy").</strong><br />
+                Nakon što izvršite uplatu, organizator će je potvrditi i vaša prijava će biti označena kao plaćena.
+                Startni brojevi se dodeljuju redom po vremenu uplate.
+            </div>
+        }
+        <div class="text-center mt-3">
+            <a asp-controller="Profil" asp-action="Index">← Nazad na moje prijave</a>
+        </div>
+    </div>
+</div>

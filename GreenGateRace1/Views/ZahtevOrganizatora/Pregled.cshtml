@@ -1,0 +1,55 @@
+﻿@model List<Domen.ZahtevOrganizatora>
+
+@{
+    ViewData["Title"] = "Zahtevi za organizatore";
+}
+
+<h2 class="mb-4">Zahtevi za organizovanje događaja</h2>
+
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Trenutno nema zahteva na čekanju.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Ime i prezime</th>
+                <th>Email</th>
+                <th>Datum zahteva</th>
+                <th>Naziv primaoca</th>
+                <th>Račun</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var z in Model)
+            {
+                <tr>
+                    <td>@z.Korisnik?.ImePrezime</td>
+                    <td>@z.Korisnik?.Email</td>
+                    <td>@(string.IsNullOrEmpty(z.NazivPrimaoca) ? "—" : z.NazivPrimaoca)</td>
+                    <td>
+                        @(string.IsNullOrEmpty(z.RacunPrimaoca)
+                                        ? "—"
+                                        : GreenGateRace1.Servisi.RacunPomocnik.Formatiraj(z.RacunPrimaoca))
+                     </td>
+                    <td>@z.DatumZahteva.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>
+                        <form asp-action="Odobri" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@z.ZahtevOrganizatoraID" />
+                            <button type="submit" class="btn btn-success btn-sm">Odobri</button>
+                        </form>
+                        <form asp-action="Odbij" method="post" class="d-inline"
+                      data-naslov="Odbijanje zahteva" data-poruka="Odbiti zahtev za organizatora?" data-dugme="Odbij" data-stil="btn-danger">
+                            <input type="hidden" name="id" value="@z.ZahtevOrganizatoraID" />
+                            <button type="submit" class="btn btn-danger btn-sm">Odbij</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

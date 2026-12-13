@@ -1,0 +1,14 @@
+# automatska normalizacija zavrsetaka redova
+* text=auto
+
+# Visual Studio fajlovi ostaju sa CRLF
+*.sln text eol=crlf
+*.csproj text eol=crlf
+
+# binarni fajlovi
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.xlsx binary
