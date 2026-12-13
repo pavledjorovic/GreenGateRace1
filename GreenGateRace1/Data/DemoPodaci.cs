@@ -25,14 +25,14 @@ namespace GreenGateRace1.Data
 
             //korisnici
             var organizator = await NapraviKorisnika(userManager, "organizator@demo.rs",
-                "Marko", "Petrović", Pol.Muski, new DateTime(1985, 3, 12), "Novi Sad", "Trail Klub NS");
+                "Marko", "Petrović", Pol.Muski, new DateTime(1985, 3, 12), "Kraljevo", "Green Gate Running");
             if (organizator == null)
             {
                 logger.LogWarning("Demo podaci nisu ubaceni: kreiranje demo organizatora nije uspelo.");
                 return;
             }
             await userManager.AddToRoleAsync(organizator, "Organizator");
-            organizator.NazivPrimaoca = "Trail Klub NS";
+            organizator.NazivPrimaoca = "Green Gate Running";
             organizator.RacunPrimaoca = "160000000000000016";
             await userManager.UpdateAsync(organizator);
 
@@ -41,7 +41,7 @@ namespace GreenGateRace1.Data
             var nikola = await NapraviKorisnika(userManager, "nikola@demo.rs",
                 "Nikola", "Ilić", Pol.Muski, new DateTime(1990, 11, 20), "Beograd", null);
             var jelena = await NapraviKorisnika(userManager, "jelena@demo.rs",
-                "Jelena", "Marković", Pol.Zenski, new DateTime(1998, 2, 15), "Novi Sad", "Trail Klub NS");
+                "Jelena", "Marković", Pol.Zenski, new DateTime(1998, 2, 15), "Kraljevo", "Green Gate Running");
             var stefan = await NapraviKorisnika(userManager, "stefan@demo.rs",
                 "Stefan", "Nikolić", Pol.Muski, new DateTime(1993, 9, 1), "Niš", null);
             var milica = await NapraviKorisnika(userManager, "milica@demo.rs",
@@ -64,126 +64,174 @@ namespace GreenGateRace1.Data
                 RacunPrimaoca = "205000000000000027"
             });
 
-            //1) zavrsena trka sa rezultatima
-            var fruska = new Dogadjaj
+            //dogadjaji prate prave trke iz razvojne baze (Green Gate Trail, Green Gate OCR, FunRun, KrugOCR);
+            //datumi su relativni u odnosu na dan pokretanja, da stanje trka uvek ima smisla
+            const string josanickaBanja = "Jošanička Banja, Kopaonik";
+            const string opisJosanickeBanje =
+                "Trail trka u srcu Jošaničke Banje idealna je za sve koji žele da iskuse čari trail trčanja, " +
+                "bilo da su početnici ili iskusni rekreativci. Smeštena u podnožju Kopaonika, ova banja je " +
+                "poznata po svojim lekovitim termalnim izvorima čija temperatura dostiže i do 78°C, što je " +
+                "čini jednom od najtoplijih u Evropi.";
+
+            //1) Green Gate Trail - zavrsena trka sa rezultatima
+            var trail = new Dogadjaj
             {
-                Naziv = "Fruškogorski trail (demo)",
-                Opis = "Trail trka kroz Nacionalni park Fruška gora. Demo događaj sa unetim rezultatima.",
-                DatumOdrzavanja = danas.AddDays(-45),
-                RokPrijave = danas.AddDays(-50),
-                Lokacija = "Fruška gora, Iriški venac",
+                Naziv = "Green Gate Trail",
+                Opis = "Trail trka u srcu Jošaničke Banje idealna je za sve koji žele da iskuse čari trail trčanja.",
+                DatumOdrzavanja = danas.AddDays(-64),
+                RokPrijave = danas.AddDays(-72),
+                Lokacija = josanickaBanja,
                 TipTrke = TipTrke.Trail,
                 Status = StatusDogadjaja.Zavrsen,
                 BrojeviKonacni = true,
-                DatumKreiranja = danas.AddDays(-120),
+                DatumKreiranja = danas.AddDays(-160),
                 OrganizatorID = organizator.Id
             };
-            var fruska12 = new Kategorija
+            var trailFun = new Kategorija
             {
-                Naziv = "12 km", Distanca = 12, Kotizacija = 1500, MaksUcesnika = 100,
-                PocetniStartniBroj = 1, Opis = "Kraća staza, 450 m uspona.", Dogadjaj = fruska
+                Naziv = "FunRun", Distanca = 7, Kotizacija = 3000, MaksUcesnika = 500,
+                PocetniStartniBroj = 1, Opis = opisJosanickeBanje, Dogadjaj = trail
             };
-            var fruska25 = new Kategorija
+            var trailPeak = new Kategorija
             {
-                Naziv = "25 km", Distanca = 25, Kotizacija = 2500, MaksUcesnika = 100,
-                PocetniStartniBroj = 101, Opis = "Duža staza, 1100 m uspona.", Dogadjaj = fruska
+                Naziv = "PeakRun", Distanca = 15, Kotizacija = 3000, MaksUcesnika = 500,
+                PocetniStartniBroj = 501, Opis = opisJosanickeBanje, Dogadjaj = trail
             };
-            context.Dogadjaji.Add(fruska);
+            context.Dogadjaji.Add(trail);
 
-            var datumPrijaveFruska = danas.AddDays(-70);
-            DodajZavrsenuPrijavu(context, fruska12, ana!, organizator, 1, datumPrijaveFruska, new TimeSpan(1, 8, 42));
-            DodajZavrsenuPrijavu(context, fruska12, nikola!, organizator, 2, datumPrijaveFruska, new TimeSpan(1, 2, 15));
-            DodajZavrsenuPrijavu(context, fruska12, milica!, organizator, 3, datumPrijaveFruska, new TimeSpan(1, 15, 3));
-            DodajZavrsenuPrijavu(context, fruska25, jelena!, organizator, 101, datumPrijaveFruska, new TimeSpan(2, 31, 50));
-            DodajZavrsenuPrijavu(context, fruska25, stefan, organizator, 102, datumPrijaveFruska, new TimeSpan(2, 18, 7));
+            var datumPrijaveTrail = danas.AddDays(-90);
+            DodajZavrsenuPrijavu(context, trailFun, ana!, organizator, 1, datumPrijaveTrail, new TimeSpan(0, 44, 18));
+            DodajZavrsenuPrijavu(context, trailFun, nikola!, organizator, 2, datumPrijaveTrail, new TimeSpan(0, 38, 51));
+            DodajZavrsenuPrijavu(context, trailFun, milica!, organizator, 3, datumPrijaveTrail, new TimeSpan(0, 52, 7));
+            DodajZavrsenuPrijavu(context, trailPeak, jelena!, organizator, 501, datumPrijaveTrail, new TimeSpan(1, 47, 30));
+            DodajZavrsenuPrijavu(context, trailPeak, stefan, organizator, 502, datumPrijaveTrail, new TimeSpan(1, 31, 12));
 
-            //2) nadolazeca trka, prijave otvorene, sa cenovnim periodima i besplatnom kategorijom
-            var polumaraton = new Dogadjaj
+            //2) Green Gate OCR - zavrsena trka, uplate potvrdjene, rezultati jos nisu uvezeni
+            //(organizator moze da isproba uvoz rezultata iz CSV/Excel fajla)
+            var ocr = new Dogadjaj
             {
-                Naziv = "Polumaraton Dunavskim kejom (demo)",
-                Opis = "Ulična trka pored Dunava. Prijave su otvorene, kategorija 21 km ima rani popust.",
-                DatumOdrzavanja = danas.AddDays(40),
-                RokPrijave = danas.AddDays(30),
-                Lokacija = "Novi Sad, Sunčani kej",
-                TipTrke = TipTrke.Polumaraton,
-                DatumKreiranja = danas.AddDays(-20),
+                Naziv = "Green Gate OCR",
+                Opis = "Trka sa preprekama.",
+                DatumOdrzavanja = danas.AddDays(-57),
+                RokPrijave = danas.AddDays(-64),
+                Lokacija = josanickaBanja,
+                TipTrke = TipTrke.OCR,
+                Status = StatusDogadjaja.Zavrsen,
+                BrojeviKonacni = true,
+                DatumKreiranja = danas.AddDays(-160),
                 OrganizatorID = organizator.Id
             };
-            var polu5 = new Kategorija
+            var ocrKat = new Kategorija
             {
-                Naziv = "5 km rekreativno", Distanca = 5, Kotizacija = 0, MaksUcesnika = 200,
-                PocetniStartniBroj = 1, Opis = "Besplatna rekreativna trka.", Dogadjaj = polumaraton
+                Naziv = "OCR", Distanca = 8, Kotizacija = 4000, MaksUcesnika = 300,
+                PocetniStartniBroj = 1, Opis = "Staza od 8 km sa preprekama.", Dogadjaj = ocr
             };
-            var polu21 = new Kategorija
-            {
-                Naziv = "21 km", Distanca = 21.1, Kotizacija = 3000, MaksUcesnika = 300,
-                PocetniStartniBroj = 501, Opis = "Polumaratonska staza, AIMS mereno.", Dogadjaj = polumaraton
-            };
-            //rani popust traje do danas + 10, posle toga redovna cena
-            polu21.CenovniPeriodi.Add(new CenovniPeriod { DatumOd = danas.AddDays(-20), DatumDo = danas.AddDays(10), Cena = 2200 });
-            polu21.CenovniPeriodi.Add(new CenovniPeriod { DatumOd = danas.AddDays(11), DatumDo = danas.AddDays(30), Cena = 3000 });
-            context.Dogadjaji.Add(polumaraton);
+            //cenovni periodi kao u originalu: cena je rasla kako se priblizavao rok
+            ocrKat.CenovniPeriodi.Add(new CenovniPeriod { DatumOd = danas.AddDays(-150), DatumDo = danas.AddDays(-136), Cena = 3500 });
+            ocrKat.CenovniPeriodi.Add(new CenovniPeriod { DatumOd = danas.AddDays(-134), DatumDo = danas.AddDays(-103), Cena = 4000 });
+            ocrKat.CenovniPeriodi.Add(new CenovniPeriod { DatumOd = danas.AddDays(-102), DatumDo = danas.AddDays(-74), Cena = 4500 });
+            ocrKat.CenovniPeriodi.Add(new CenovniPeriod { DatumOd = danas.AddDays(-73), DatumDo = danas.AddDays(-64), Cena = 5000 });
+            context.Dogadjaji.Add(ocr);
 
-            //besplatna prijava je odmah potvrdjena i ima broj
-            context.Prijave.Add(new Prijava
+            int brojOcr = 1;
+            foreach (var (trkac, iznos, daniPre) in new[] { (stefan, 3500m, 140), (nikola, 4000m, 110), (jelena, 4500m, 90) })
             {
-                Trkac = milica, Kategorija = polu5, DatumPrijave = danas.AddDays(-5),
-                IznosKotizacije = 0, Status = StatusPrijave.Potvrdjena,
-                StatusPlacanja = StatusPlacanja.Placeno, DatumPlacanja = danas.AddDays(-5),
-                ReferenceTransakcije = "BESPLATNO", StartniBroj = 1
-            });
-            //placena prijava sa privremenim brojem
-            context.Prijave.Add(new Prijava
-            {
-                Trkac = nikola, Kategorija = polu21, DatumPrijave = danas.AddDays(-6),
-                IznosKotizacije = 2200, Status = StatusPrijave.Potvrdjena,
-                StatusPlacanja = StatusPlacanja.Placeno, DatumPlacanja = danas.AddDays(-4),
-                ReferenceTransakcije = "DEMO-UPLATA", StartniBroj = 501,
-                NazivPrimaoca = organizator.NazivPrimaoca, RacunPrimaoca = organizator.RacunPrimaoca
-            });
-            //neplacene prijave: organizator moze da potvrdi uplatu, trkac vidi uplatnicu i QR kod
-            context.Prijave.Add(new Prijava
-            {
-                Trkac = ana, Kategorija = polu21, DatumPrijave = danas.AddDays(-2),
-                IznosKotizacije = 2200, Status = StatusPrijave.Podneta, StatusPlacanja = StatusPlacanja.Nije,
-                NazivPrimaoca = organizator.NazivPrimaoca, RacunPrimaoca = organizator.RacunPrimaoca
-            });
-            context.Prijave.Add(new Prijava
-            {
-                Trkac = jelena, Kategorija = polu21, DatumPrijave = danas.AddDays(-1),
-                IznosKotizacije = 2200, Status = StatusPrijave.Podneta, StatusPlacanja = StatusPlacanja.Nije,
-                NazivPrimaoca = organizator.NazivPrimaoca, RacunPrimaoca = organizator.RacunPrimaoca
-            });
+                context.Prijave.Add(new Prijava
+                {
+                    Trkac = trkac, Kategorija = ocrKat, DatumPrijave = danas.AddDays(-daniPre),
+                    IznosKotizacije = iznos, Status = StatusPrijave.Potvrdjena,
+                    StatusPlacanja = StatusPlacanja.Placeno, DatumPlacanja = danas.AddDays(-daniPre + 1),
+                    ReferenceTransakcije = "DEMO-UPLATA", StartniBroj = brojOcr++,
+                    NazivPrimaoca = organizator.NazivPrimaoca, RacunPrimaoca = organizator.RacunPrimaoca
+                });
+            }
 
-            //3) nadolazeca trka, prijave zatvorene, brojevi konacni
-            var nocna = new Dogadjaj
+            //3) FunRun - nadolazeca trka, rok za prijave je istekao, startni brojevi su konacni
+            var funRun = new Dogadjaj
             {
-                Naziv = "Noćna trka Petrovaradin (demo)",
-                Opis = "Večernja ulična trka. Rok za prijave je istekao, startna lista je konačna.",
+                Naziv = "FunRun",
+                Opis = "Rekreativna ulična trka u Jošaničkoj Banji, na dve distance. " +
+                       "Rok za prijave je istekao, startna lista je konačna.",
                 DatumOdrzavanja = danas.AddDays(7),
                 RokPrijave = danas.AddDays(-3),
-                Lokacija = "Petrovaradinska tvrđava",
+                Lokacija = josanickaBanja,
                 TipTrke = TipTrke.Ulicna,
                 BrojeviKonacni = true,
                 DatumKreiranja = danas.AddDays(-60),
                 OrganizatorID = organizator.Id
             };
-            var nocna10 = new Kategorija
+            var funRun10 = new Kategorija
             {
-                Naziv = "10 km", Distanca = 10, Kotizacija = 1800, MaksUcesnika = 150,
-                PocetniStartniBroj = 1, Dogadjaj = nocna
+                Naziv = "FunRun", Distanca = 10, Kotizacija = 3500, MaksUcesnika = 200,
+                PocetniStartniBroj = 1, Opis = "Kraća staza, 10 km.", Dogadjaj = funRun
             };
-            context.Dogadjaji.Add(nocna);
+            var funRun15 = new Kategorija
+            {
+                Naziv = "PeakRun", Distanca = 15, Kotizacija = 3500, MaksUcesnika = 200,
+                PocetniStartniBroj = 201, Opis = "Duža staza, 15 km.", Dogadjaj = funRun
+            };
+            context.Dogadjaji.Add(funRun);
 
-            int broj = 1;
-            foreach (var trkac in new[] { stefan, ana, nikola })
+            int brojFun = 1;
+            foreach (var trkac in new[] { stefan, ana })
             {
                 context.Prijave.Add(new Prijava
                 {
-                    Trkac = trkac, Kategorija = nocna10, DatumPrijave = danas.AddDays(-20),
-                    IznosKotizacije = 1800, Status = StatusPrijave.Potvrdjena,
-                    StatusPlacanja = StatusPlacanja.Placeno, DatumPlacanja = danas.AddDays(-19 + broj),
-                    ReferenceTransakcije = "DEMO-UPLATA", StartniBroj = broj++,
+                    Trkac = trkac, Kategorija = funRun10, DatumPrijave = danas.AddDays(-20),
+                    IznosKotizacije = 3500, Status = StatusPrijave.Potvrdjena,
+                    StatusPlacanja = StatusPlacanja.Placeno, DatumPlacanja = danas.AddDays(-19 + brojFun),
+                    ReferenceTransakcije = "DEMO-UPLATA", StartniBroj = brojFun++,
+                    NazivPrimaoca = organizator.NazivPrimaoca, RacunPrimaoca = organizator.RacunPrimaoca
+                });
+            }
+            context.Prijave.Add(new Prijava
+            {
+                Trkac = nikola, Kategorija = funRun15, DatumPrijave = danas.AddDays(-15),
+                IznosKotizacije = 3500, Status = StatusPrijave.Potvrdjena,
+                StatusPlacanja = StatusPlacanja.Placeno, DatumPlacanja = danas.AddDays(-14),
+                ReferenceTransakcije = "DEMO-UPLATA", StartniBroj = 201,
+                NazivPrimaoca = organizator.NazivPrimaoca, RacunPrimaoca = organizator.RacunPrimaoca
+            });
+
+            //4) KrugOCR - nadolazeca trka, prijave otvorene, rani popust
+            var krugOcr = new Dogadjaj
+            {
+                Naziv = "KrugOCR",
+                Opis = "Prva OCR trka u krugu oko Jošaničke Banje. Prijave su otvorene, rana prijava je jeftinija.",
+                DatumOdrzavanja = danas.AddDays(13),
+                RokPrijave = danas.AddDays(6),
+                Lokacija = josanickaBanja,
+                TipTrke = TipTrke.OCR,
+                DatumKreiranja = danas.AddDays(-30),
+                OrganizatorID = organizator.Id
+            };
+            var krugKat = new Kategorija
+            {
+                Naziv = "FunRun", Distanca = 5, Kotizacija = 4000, MaksUcesnika = 450,
+                PocetniStartniBroj = 1, Opis = "Staza od 5 km sa preprekama.", Dogadjaj = krugOcr
+            };
+            //rani popust traje do danas + 2, posle toga redovna cena
+            //(drugi period namerno ne pocinje za tacno 3 dana, da PodsetnikServis ne salje mejlove odmah)
+            krugKat.CenovniPeriodi.Add(new CenovniPeriod { DatumOd = danas.AddDays(-30), DatumDo = danas.AddDays(2), Cena = 3500 });
+            krugKat.CenovniPeriodi.Add(new CenovniPeriod { DatumOd = danas.AddDays(4), DatumDo = danas.AddDays(6), Cena = 4000 });
+            context.Dogadjaji.Add(krugOcr);
+
+            //placena prijava sa privremenim brojem
+            context.Prijave.Add(new Prijava
+            {
+                Trkac = nikola, Kategorija = krugKat, DatumPrijave = danas.AddDays(-6),
+                IznosKotizacije = 3500, Status = StatusPrijave.Potvrdjena,
+                StatusPlacanja = StatusPlacanja.Placeno, DatumPlacanja = danas.AddDays(-4),
+                ReferenceTransakcije = "DEMO-UPLATA", StartniBroj = 1,
+                NazivPrimaoca = organizator.NazivPrimaoca, RacunPrimaoca = organizator.RacunPrimaoca
+            });
+            //neplacene prijave: organizator moze da potvrdi uplatu, trkac vidi uplatnicu i QR kod
+            foreach (var (trkac, daniPre) in new[] { (ana, 2), (jelena, 1) })
+            {
+                context.Prijave.Add(new Prijava
+                {
+                    Trkac = trkac, Kategorija = krugKat, DatumPrijave = danas.AddDays(-daniPre),
+                    IznosKotizacije = 3500, Status = StatusPrijave.Podneta, StatusPlacanja = StatusPlacanja.Nije,
                     NazivPrimaoca = organizator.NazivPrimaoca, RacunPrimaoca = organizator.RacunPrimaoca
                 });
             }
@@ -191,8 +239,8 @@ namespace GreenGateRace1.Data
             await context.SaveChangesAsync();
 
             //plasmani za zavrsenu trku, isto kao posle uvoza rezultata
-            IzracunajPlasmane(fruska12);
-            IzracunajPlasmane(fruska25);
+            IzracunajPlasmane(trailFun);
+            IzracunajPlasmane(trailPeak);
             await context.SaveChangesAsync();
 
             logger.LogInformation("Demo podaci su ubaceni (lozinka za demo naloge: {Lozinka}).", DemoLozinka);

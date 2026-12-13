@@ -55,10 +55,22 @@ Ovo su izmišljeni podaci samo za demonstraciju. Admin nalog se čita iz `appset
 
 ## Demo podaci
 
-- **Fruškogorski trail** - završena trka sa rezultatima i rang listom (ukupno i po polu).
-- **Polumaraton Dunavskim kejom** - prijave otvorene; kategorija 21 km ima rani popust (cenovni periodi), kategorija 5 km je besplatna. Ana i Jelena imaju neplaćene prijave, pa se mogu videti uplatnica i QR kod, a organizator može da potvrdi uplatu.
-- **Noćna trka Petrovaradin** - rok za prijave je istekao, startni brojevi su konačni.
+Svi događaji se održavaju u Jošaničkoj Banji (Kopaonik). Datumi se računaju od dana pokretanja aplikacije, pa je stanje trka uvek isto.
+
+- **Green Gate Trail** - završena trail trka (FunRun 7 km i PeakRun 15 km) sa rezultatima i rang listom (ukupno i po polu).
+- **Green Gate OCR** - završena trka sa preprekama. Uplate su potvrđene, a rezultati još nisu uneti, pa organizator može da isproba uvoz rezultata. Kategorija ima cenovne periode (cena je rasla kako se bližio rok).
+- **FunRun** - nadolazeća trka (10 km i 15 km). Rok za prijave je istekao, startni brojevi su konačni.
+- **KrugOCR** - nadolazeća trka, prijave su otvorene i važi rani popust. Ana i Jelena imaju neplaćene prijave, pa se mogu videti uplatnica i QR kod, a organizator može da potvrdi uplatu.
 - Zahtev za organizatora od korisnika Stefan čeka na odobrenje admina.
+
+Za probu uvoza rezultata za Green Gate OCR može se koristiti CSV:
+
+```
+email,vreme
+stefan@demo.rs,1:05:12
+nikola@demo.rs,0:58:40
+jelena@demo.rs,DNF
+```
 
 ## Šta se može isprobati
 
