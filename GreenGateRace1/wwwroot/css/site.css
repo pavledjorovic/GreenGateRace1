@@ -317,6 +317,16 @@ footer {
     color: var(--boja-akcent-na-tamnom);
 }
 
+/* hero je taman u obe teme, pa naslov i podnaslov moraju biti svetli
+   (inace u svetloj temi h1 dobija --boja-primarna, tj. crnu boju na crnoj podlozi) */
+.hero-sekcija h1 {
+    color: #F3EFE8;
+}
+
+.hero-sekcija .text-muted {
+    color: #A5A29B !important;
+}
+
     .card-header.bg-dark,
     .card-header.bg-dark h5,
     .card-header.bg-dark * {

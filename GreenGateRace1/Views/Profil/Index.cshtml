@@ -51,9 +51,12 @@
                         </div>
                         <h4>@Model.ImePrezime</h4>
                         <form asp-controller="Profil" asp-action="PromeniSliku" method="post"
-                              enctype="multipart/form-data" class="mt-2">
-                            <input type="file" name="slika" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-sm mb-2" />
-                            <button type="submit" class="btn btn-outline-primary btn-sm">Promeni sliku</button>
+                              enctype="multipart/form-data" class="mt-2" id="formaSlike">
+                            @* polje za fajl je skriveno: dugme otvara izbor slike, a forma se salje cim je slika izabrana *@
+                            <input type="file" name="slika" id="poljeSlike" accept=".jpg,.jpeg,.png,.webp" hidden
+                                   onchange="if (this.files.length) this.form.submit();" />
+                            <button type="button" class="btn btn-outline-primary btn-sm"
+                                    onclick="document.getElementById('poljeSlike').click();">Promeni sliku</button>
                         </form>
                         <a asp-controller="Nalog" asp-action="PromeniLozinku"
                            class="btn btn-outline-secondary btn-sm mt-2">Promeni lozinku</a>

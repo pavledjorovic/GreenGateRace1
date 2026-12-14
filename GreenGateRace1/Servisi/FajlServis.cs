@@ -59,6 +59,8 @@
         public void ObrisiSliku(string? relativnaPutanja)
         {
             if (string.IsNullOrWhiteSpace(relativnaPutanja)) return;
+            //demo slike su deo repozitorijuma i dele ih demo dogadjaji, ne brisu se
+            if (relativnaPutanja.StartsWith("/images/demo/", StringComparison.OrdinalIgnoreCase)) return;
             string punaPutanja = Path.Combine(environment.WebRootPath, relativnaPutanja.TrimStart('/'));
             if (File.Exists(punaPutanja))
                 File.Delete(punaPutanja);
