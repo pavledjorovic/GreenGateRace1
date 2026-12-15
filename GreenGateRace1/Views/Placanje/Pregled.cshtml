@@ -72,7 +72,19 @@
         @if (!Model.JePlaceno)
         {
             <div class="alert alert-warning text-center">
-                <strong>Uplatite do @Model.RokPrijave.ToString("dd.MM.yyyy").</strong><br />
+                @if (Model.CenaSeMenja)
+                {
+                    <strong>Iznos od @Model.Iznos.ToString("N2") RSD važi za uplate do @Model.Cene[0].Do.ToString("dd.MM.yyyy").</strong>
+                    <p class="mb-1">Cena zavisi od datuma uplate:</p>
+                    <ul class="list-unstyled mb-2">
+                        @foreach (var cena in Model.Cene)
+                        {
+                            <li>@cena.Od.ToString("dd.MM.yyyy") - @cena.Do.ToString("dd.MM.yyyy"): <strong>@cena.Cena.ToString("N2") RSD</strong></li>
+                        }
+                    </ul>
+                    <p class="mb-2">Ako uplaćujete kasnije, ponovo otvorite ovu stranicu: uplatnica i QR kod uvek prikazuju trenutnu cenu.</p>
+                }
+                <strong>Krajnji rok za uplatu je @Model.RokPrijave.ToString("dd.MM.yyyy").</strong><br />
                 Nakon što izvršite uplatu, organizator će je potvrditi i vaša prijava će biti označena kao plaćena.
                 Startni brojevi se dodeljuju redom po vremenu uplate.
             </div>

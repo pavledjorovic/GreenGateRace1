@@ -52,8 +52,8 @@ namespace GreenGateRace1.Servisi
         //NBS IPS QR string po zvanicnoj specifikaciji
         public string GenerisiIpsString(Prijava prijava)
         {
-            // Iznos:format RSD1234,56 (zarez kao decimalni separator)
-            string iznos = "RSD" + prijava.IznosKotizacije.ToString("0.00").Replace(".", ",");
+            // Iznos:format RSD1234,56 (zarez kao decimalni separator), po ceni koja vazi danas
+            string iznos = "RSD" + prijava.IznosNaDan(DateTime.Today).ToString("0.00").Replace(".", ",");
             // Svrha max 35 karaktera po specifikaciji
             string svrha = Ocisti($"Kotizacija {prijava.Kategorija?.Dogadjaj?.Naziv}", 35);
             var primalac = VratiPrimaoca(prijava)

@@ -401,6 +401,7 @@ namespace GreenGateRace1.Controllers
                 Ucesnici = prijave.Select((p, index) => new Models.Dogadjaj.UcesnikViewModel
                 {
                     PrijavaID = p.PrijavaID,
+                    DatumPrijave = p.DatumPrijave,
                     RedniBroj = index + 1,
                     ImePrezime = p.Trkac?.ImePrezime ?? "",
                     Pol = p.Trkac?.Pol ?? Pol.Muski,

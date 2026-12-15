@@ -29,17 +29,39 @@ namespace Domen
         public bool ImaMesta => BrojPrijavljenih < MaksUcesnika;
         public int? PoslednjiStartniBroj =>
             PocetniStartniBroj.HasValue ? PocetniStartniBroj + MaksUcesnika - 1 : null;
-        //ako postoji aktivan cenovni period, koristi njegovu cenu.
-        //ako ne postoji (npr organizator nije definisao periode), koristi osnovnu Kotizacija
-        public decimal TrenutnaKotizacija
-        {
-            get
-            {
-                var aktivanPeriod = CenovniPeriodi?
-                    .FirstOrDefault(cp => cp.JeAktivan);
+        public decimal TrenutnaKotizacija => CenaNaDan(DateTime.Today);
 
-                return aktivanPeriod?.Cena ?? Kotizacija;
+        //ako za taj dan postoji cenovni period, koristi njegovu cenu.
+        //ako ne postoji (npr organizator nije definisao periode), koristi osnovnu Kotizacija
+        //CenovniPeriodi moraju biti ucitani (Include), inace se uvek vraca osnovna cena
+        public decimal CenaNaDan(DateTime dan)
+        {
+            var period = CenovniPeriodi?
+                .FirstOrDefault(cp => dan.Date >= cp.DatumOd.Date && dan.Date <= cp.DatumDo.Date);
+
+            return period?.Cena ?? Kotizacija;
+        }
+
+        //cene od jednog do drugog dana (ukljucujuci oba), uzastopni dani sa istom cenom su spojeni
+        //ide dan po dan, pa su pokriveni i razmaci izmedju perioda u kojima vazi osnovna cena
+        public List<CenaUPeriodu> RasporedCena(DateTime odDana, DateTime doDana)
+        {
+            var raspored = new List<CenaUPeriodu>();
+
+            for (var dan = odDana.Date; dan <= doDana.Date; dan = dan.AddDays(1))
+            {
+                decimal cena = CenaNaDan(dan);
+
+                if (raspored.Count > 0 && raspored[^1].Cena == cena)
+                    raspored[^1] = raspored[^1] with { Do = dan };
+                else
+                    raspored.Add(new CenaUPeriodu(dan, dan, cena));
             }
+
+            return raspored;
         }
     }
+
+    //cena koja vazi od jednog do drugog dana, ukljucujuci oba
+    public record CenaUPeriodu(DateTime Od, DateTime Do, decimal Cena);
 }

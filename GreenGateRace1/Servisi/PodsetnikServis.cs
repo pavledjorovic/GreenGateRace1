@@ -59,6 +59,8 @@ namespace GreenGateRace1.Servisi
                     .Include(p => p.Trkac)
                     .Include(p => p.Kategorija)
                         .ThenInclude(k => k!.Dogadjaj)
+                    .Include(p => p.Kategorija)
+                        .ThenInclude(k => k!.CenovniPeriodi)
                     .Where(p => p.KategorijaID == period.KategorijaID &&
                                 p.StatusPlacanja != StatusPlacanja.Placeno &&
                                 p.Status != StatusPrijave.Otkazana &&
@@ -68,6 +70,9 @@ namespace GreenGateRace1.Servisi
                 foreach (var prijava in prijave)
                 {
                     if (prijava.Trkac?.Email == null) continue;
+
+                    //mejl najavljuje poskupljenje, pa se ne salje ako cena ostaje ista ili pada
+                    if (prijava.IznosNaDan(period.DatumOd) <= prijava.IznosNaDan(DateTime.Today)) continue;
 
                     try
                     {

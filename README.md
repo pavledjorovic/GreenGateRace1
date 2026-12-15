@@ -72,6 +72,14 @@ nikola@demo.rs,0:58:40
 jelena@demo.rs,DNF
 ```
 
+## Kotizacija i cenovni periodi
+
+Organizator može za svaku kategoriju da odredi periode sa različitom cenom. Ako za neki dan nema perioda, važi osnovna kotizacija.
+
+- Trkač plaća cenu koja važi **na dan uplate**, a ne na dan prijave. Dok prijava nije plaćena, uplatnica i QR kod prikazuju trenutnu cenu.
+- Ako se cena menja do roka za prijavu, trkač vidi sve preostale cene na uplatnici i u mejlu potvrde.
+- Pri potvrdi uplate organizator unosi datum uplate sa izvoda. Iznos se tada računa za taj dan i više se ne menja.
+
 ## Šta se može isprobati
 
 - **Trkač:** registracija, prijava na trku, pregled uplatnice i QR koda, profil sa istorijom trka, poređenje sa drugim trkačem, javni profil.

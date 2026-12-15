@@ -11,7 +11,9 @@ namespace Domen
         public int PrijavaID { get; set; }
         public DateTime DatumPrijave { get; set; } = DateTime.Now;
         public StatusPrijave Status { get; set; } = StatusPrijave.Podneta;
-        public decimal IznosKotizacije { get; set; } //cena u trenutku prijave
+        //cena u trenutku prijave, a pri potvrdi uplate se upisuje cena koja je vazila na dan uplate
+        //za neplacenu prijavu trenutni dug daje IznosNaDan
+        public decimal IznosKotizacije { get; set; }
         public int? StartniBroj { get; set; } //pre trke
         public string? Napomena { get; set; }
 
@@ -29,10 +31,33 @@ namespace Domen
         public Rezultat? Rezultat { get; set; }
         //da trkac ne dobije 2 ista mejla za poskupljenje prijava upisemo podsetnik
         public int? PoslednjiPodsetnikPeriodID { get; set; }
-        //primalac uplate zamrznut u trenutku prijave(kao IznosKotizacije),
+        //primalac uplate zamrznut u trenutku prijave,
         //da kasnija promena racuna organizatora ne menja uplatu za postojecu prijavu
         public string? NazivPrimaoca { get; set; }
         public string? RacunPrimaoca { get; set; }
+
+        //koliko trkac placa ako uplati datog dana: cena zavisi od datuma uplate, ne od datuma prijave
+        //placenoj prijavi se iznos vise ne menja, a posle isteka roka ostaje cena poslednjeg dana roka
+        //Kategorija (sa CenovniPeriodi) i Dogadjaj moraju biti ucitani
+        public decimal IznosNaDan(DateTime dan)
+        {
+            if (StatusPlacanja == StatusPlacanja.Placeno || StatusPlacanja == StatusPlacanja.Vraceno ||
+                Kategorija?.Dogadjaj == null)
+                return IznosKotizacije;
+
+            DateTime rok = Kategorija.Dogadjaj.RokPrijave;
+            return Kategorija.CenaNaDan(dan.Date > rok.Date ? rok : dan);
+        }
+
+        //cene koje cekaju trkaca od danas do roka za prijavu (prazno ako je placeno ili je rok istekao)
+        public List<CenaUPeriodu> PreostaleCene()
+        {
+            if (StatusPlacanja == StatusPlacanja.Placeno || StatusPlacanja == StatusPlacanja.Vraceno ||
+                Kategorija?.Dogadjaj == null)
+                return new List<CenaUPeriodu>();
+
+            return Kategorija.RasporedCena(DateTime.Today, Kategorija.Dogadjaj.RokPrijave);
+        }
     }
 
     public enum StatusPrijave

@@ -54,7 +54,9 @@ namespace GreenGateRace1.Controllers
                 return RedirectToAction("Index", "Profil");
             }
 
-            if (prijava.IznosKotizacije == 0)
+            //neplacena prijava se placa po ceni koja vazi danas
+            decimal iznos = prijava.IznosNaDan(DateTime.Today);
+            if (iznos == 0)
             {
                 TempData["Uspeh"] = "Ova prijava je besplatna, uplata nije potrebna.";
                 return RedirectToAction("Index", "Profil");
@@ -74,7 +76,8 @@ namespace GreenGateRace1.Controllers
                 NazivKategorije = prijava.Kategorija?.Naziv ?? "",
                 RokPrijave = prijava.Kategorija?.Dogadjaj?.RokPrijave ?? DateTime.MinValue,
                 ImePrezimeTrkaca = prijava.Trkac?.ImePrezime ?? "",
-                Iznos = prijava.IznosKotizacije,
+                Iznos = iznos,
+                Cene = prijava.PreostaleCene(),
                 StatusPlacanja = prijava.StatusPlacanja,
                 RacunPrimaoca = RacunPomocnik.Formatiraj(primalac.RacunPrimaoca),
                 NazivPrimaoca = primalac.NazivPrimaoca!,
@@ -86,6 +89,8 @@ namespace GreenGateRace1.Controllers
         }
 
         //GET vraca PNG sliku QR koda
+        //bez kesiranja: iznos u kodu se menja kad pocne novi cenovni period
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult QrKod(int prijavaId)
         {
             var prijava = VratiPrijavu(prijavaId);
@@ -97,7 +102,7 @@ namespace GreenGateRace1.Controllers
             if (prijava.Status == StatusPrijave.Otkazana)
                 return NotFound();
 
-            if (prijava.IznosKotizacije == 0)
+            if (prijava.IznosNaDan(DateTime.Today) == 0)
                 return NotFound();
 
             if (QrKodServis.VratiPrimaoca(prijava) == null)
@@ -108,9 +113,10 @@ namespace GreenGateRace1.Controllers
         }
 
         // POST: /Placanje/PotvrdiUplatu - organizator potvrdjuje uplatu
+        // datumUplate je dan kada je trkac uplatio (sa izvoda), po njemu se odredjuje cena
         [HttpPost]
         [Authorize(Roles = "Organizator,Admin")]
-        public IActionResult PotvrdiUplatu(int prijavaId)
+        public IActionResult PotvrdiUplatu(int prijavaId, DateTime? datumUplate)
         {
             var prijava = VratiPrijavu(prijavaId);
             if (prijava == null) return NotFound();
@@ -149,9 +155,22 @@ namespace GreenGateRace1.Controllers
                 return RedirectToAction("StartnaLista", "Dogadjaj", new { id = dogadjajId });
             }
 
+            if (!ModelState.IsValid || datumUplate == null ||
+                datumUplate.Value.Date > DateTime.Today ||
+                datumUplate.Value.Date < prijava.DatumPrijave.Date)
+            {
+                TempData["Greska"] = $"Datum uplate mora biti između datuma prijave ({prijava.DatumPrijave:dd.MM.yyyy}) i današnjeg dana.";
+                return RedirectToAction("StartnaLista", "Dogadjaj", new { id = dogadjajId });
+            }
+
+            //iznos se racuna pre promene statusa, jer se placenoj prijavi vise ne menja
+            DateTime danUplate = datumUplate.Value.Date;
+            prijava.IznosKotizacije = prijava.IznosNaDan(danUplate);
+
             prijava.StatusPlacanja = StatusPlacanja.Placeno;
             prijava.Status = StatusPrijave.Potvrdjena;
-            prijava.DatumPlacanja = DateTime.Now;
+            //za danasnju uplatu pamti se i vreme, zbog redosleda startnih brojeva
+            prijava.DatumPlacanja = danUplate == DateTime.Today ? DateTime.Now : danUplate;
             prijava.ReferenceTransakcije = $"MAN-{DateTime.Now:yyyyMMddHHmmss}-{prijavaId}";
 
             bool dobioBroj = startniBrojServis.Dodeli(prijava);
@@ -159,9 +178,10 @@ namespace GreenGateRace1.Controllers
             jedinicaPosla.PrijavaRepozitorijum.Izmeni(prijava);
             jedinicaPosla.SacuvajPromene();
 
+            string potvrda = $"Uplata od {prijava.IznosKotizacije:N2} RSD ({danUplate:dd.MM.yyyy}) je potvrđena";
             TempData["Uspeh"] = dobioBroj
-             ? "Uplata je potvrđena."
-             : "Uplata je potvrđena, ali startni broj nije dodeljen. Proverite opseg brojeva u izmeni kategorije.";
+             ? $"{potvrda}."
+             : $"{potvrda}, ali startni broj nije dodeljen. Proverite opseg brojeva u izmeni kategorije.";
             return RedirectToAction("StartnaLista", "Dogadjaj", new { id = dogadjajId });
         }
 
@@ -174,6 +194,8 @@ namespace GreenGateRace1.Controllers
                 .Include(p => p.Kategorija)
                     .ThenInclude(k => k!.Dogadjaj)
                          .ThenInclude(d => d!.Organizator)
+                .Include(p => p.Kategorija)
+                    .ThenInclude(k => k!.CenovniPeriodi)
                 .FirstOrDefault(p => p.PrijavaID == prijavaId);
 
 

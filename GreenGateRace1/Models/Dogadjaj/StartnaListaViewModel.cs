@@ -28,5 +28,6 @@ namespace GreenGateRace1.Models.Dogadjaj
         public string Kategorija { get; set; } = string.Empty;
         public bool JePlaceno { get; set; }
         public int PrijavaID { get; set; }
+        public DateTime DatumPrijave { get; set; }
     }
 }

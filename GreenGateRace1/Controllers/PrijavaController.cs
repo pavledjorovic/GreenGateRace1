@@ -250,6 +250,8 @@ namespace GreenGateRace1.Controllers
                 .Include(p => p.Kategorija)
                     .ThenInclude(k => k!.Dogadjaj)
                         .ThenInclude(d => d!.Organizator)
+                .Include(p => p.Kategorija)
+                    .ThenInclude(k => k!.CenovniPeriodi)
                 .FirstOrDefault(p => p.PrijavaID == prijavaId);
 
             if (prijava?.Trkac?.Email == null) return;
@@ -279,9 +281,26 @@ namespace GreenGateRace1.Controllers
             <tr><td style='padding: 8px;'><strong>Poziv na broj:</strong></td>
                 <td style='padding: 8px;'>00-{prijava.PrijavaID:D6}</td></tr>";
 
+                //ako se cena menja do roka, navedi sve cene koje slede
+                var cene = prijava.PreostaleCene();
+                string ceneTekst = "";
+                if (cene.Count > 1)
+                {
+                    string stavke = string.Join("", cene.Select(c =>
+                        $"<li>{c.Od:dd.MM.yyyy} - {c.Do:dd.MM.yyyy}: <strong>{c.Cena:N2} RSD</strong></li>"));
+
+                    ceneTekst = $@"
+            <div style='background: #fff3cd; border: 1px solid #ffc107; padding: 15px; margin: 20px 0; border-radius: 5px;'>
+                <p style='margin: 0;'><strong>Iznos i QR kod iz ovog mejla važe za uplate do {cene[0].Do:dd.MM.yyyy}.</strong> Cena zavisi od datuma uplate:</p>
+                <ul>{stavke}</ul>
+                <p style='margin: 0;'>Ako uplaćujete kasnije, novu uplatnicu ćete naći na svom profilu, u delu Moje prijave.</p>
+            </div>";
+                }
+
                 uplataTekst = $@"
             <p><strong>Za uplatu kotizacije</strong> skenirajte QR kod iz priloga aplikacijom svoje banke (IPS Skeniraj), ili izvršite uplatu prema navedenim podacima.</p>
-            <p><strong>Uplatite do {prijava.Kategorija?.Dogadjaj?.RokPrijave:dd.MM.yyyy}.</strong></p>
+            {ceneTekst}
+            <p><strong>Krajnji rok za uplatu je {prijava.Kategorija?.Dogadjaj?.RokPrijave:dd.MM.yyyy}.</strong></p>
             <p style='color: #6c757d; font-size: 14px;'>Vaša prijava biće potvrđena nakon što organizator evidentira uplatu. Startni brojevi se dodeljuju redom po vremenu uplate.</p>";
             }
 

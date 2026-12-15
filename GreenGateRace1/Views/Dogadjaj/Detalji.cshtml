@@ -104,6 +104,12 @@
                     {
                         //Razor enkodira HTML, ali ne stiti kontekst JavaScripta, pa sam ta mesta rucno zastitio
                         var poruka = $"Prijavljujete se na kategoriju {kat.Naziv} ({kat.Distanca} km). Kotizacija: {kat.TrenutnaKotizacija:N2} din.";
+                        // ako se cena menja do roka, trkac to vidi pre nego sto potvrdi prijavu
+                        var cene = kat.RasporedCena(DateTime.Today, Model.RokPrijave);
+                        if (cene.Count > 1)
+                        {
+                            poruka += $" Ta cena važi za uplate do {cene[0].Do:dd.MM.yyyy}, a od {cene[1].Od:dd.MM.yyyy} je {cene[1].Cena:N2} din.";
+                        }
 
                         // procenat popunjenosti za traku (0-100, minimum 3% ako ima prijava da se traka vidi)
                         var popunjeno = kat.MaksUcesnika > 0

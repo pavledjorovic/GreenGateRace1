@@ -99,8 +99,14 @@ else
                                     @if (!ucesnik.JePlaceno)
                                     {
                                         <form asp-controller="Placanje" asp-action="PotvrdiUplatu" method="post"
-                                              data-poruka="Potvrditi uplatu za @ucesnik.ImePrezime?" data-dugme="Potvrdi uplatu">
+                                              class="d-flex gap-1"
+                                              data-poruka="Potvrditi uplatu za @ucesnik.ImePrezime? Iznos se određuje prema unetom datumu uplate." data-dugme="Potvrdi uplatu">
                                             <input type="hidden" name="prijavaId" value="@ucesnik.PrijavaID" />
+                                            <input type="date" name="datumUplate" required class="form-control form-control-sm" style="width: auto;"
+                                                   title="Datum uplate sa izvoda" aria-label="Datum uplate za @ucesnik.ImePrezime"
+                                                   value="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                                   min="@ucesnik.DatumPrijave.ToString("yyyy-MM-dd")"
+                                                   max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                                             <button type="submit" class="btn btn-success btn-sm">Potvrdi uplatu</button>
                                         </form>
                                     }
